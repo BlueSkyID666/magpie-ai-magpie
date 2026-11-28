@@ -1,21 +1,16 @@
 ---
 import "../styles/404.css";
+import Brand from "../components/Brand.astro";
+import Head from "../components/Head.astro";
+
+/* 单文件零请求：favicon 内联为 data URI，在子路径与无 JS 环境下同样有效 */
+const favicon =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230f1115'/%3E%3Cpath d='M10.2 21.2V11l5.8 5.8L21.8 11v10.2' fill='none' stroke='%23f4f4f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.4' cy='8.6' r='2' fill='%232dd4bf'/%3E%3C/svg%3E";
 ---
 
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fbfbfc" />
-    <title>页面不存在 · Magpie</title>
-    <!-- 单文件零请求：favicon 内联为 data URI，在 github.io 子路径与无 JS 环境下同样有效 -->
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230f1115'/%3E%3Cpath d='M10.2 21.2V11l5.8 5.8L21.8 11v10.2' fill='none' stroke='%23f4f4f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.4' cy='8.6' r='2' fill='%232dd4bf'/%3E%3C/svg%3E"
-    />
+  <Head title="页面不存在 · Magpie" noindex iconHref={favicon}>
     <!-- 与主站 theme.js 相同：首帧前敲定主题，深色用户不闪白，手动选择的主题也不丢 -->
     <script is:inline>
       try {
@@ -45,52 +40,20 @@ import "../styles/404.css";
         }[theme];
       }
     </script>
-  </head>
-  <body
-    class="flex min-h-screen min-h-svh flex-col bg-bg p-[max(20px,env(safe-area-inset-top))] px-6 pb-[calc(40px+env(safe-area-inset-bottom))] font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]"
-  >
+  </Head>
+  <body class="flex min-h-screen min-h-svh flex-col bg-bg p-[max(20px,env(safe-area-inset-top))] px-6 pb-[calc(40px+env(safe-area-inset-bottom))] font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]">
     <header class="flex-none">
-      <a
-        class="home inline-flex items-center gap-2 font-semibold text-row tracking-[-0.01em] text-ink no-underline focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
-        href="/"
-        aria-label="Magpie 首页"
-      >
-        <svg class="size-[22px] rounded-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect
-            class="forced:fill-[Canvas] forced:stroke-[CanvasText]"
-            width="32"
-            height="32"
-            rx="8.5"
-            fill="var(--color-ink)"
-          />
-          <path
-            d="M10.2 21.2V11l5.8 5.8L21.8 11v10.2"
-            fill="none"
-            stroke="var(--color-bg)"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <circle cx="24.4" cy="8.6" r="2" fill="var(--color-accent)" />
-        </svg>
-        <span>Magpie</span>
-      </a>
+      <Brand href="/" name="Magpie" class="home" />
     </header>
 
     <main class="m-auto text-center">
-      <p
-        class="eyebrow m-0 inline-flex items-center gap-2 font-mono text-meta uppercase tracking-[0.12em] text-ink-2 before:size-[5px] before:rounded-full before:bg-accent before:shadow-[0_0_0_3px_var(--color-accent-soft)] motion-safe:animate-rise"
-      >
+      <p class="eyebrow m-0 inline-flex items-center gap-2 font-mono text-meta uppercase tracking-[0.12em] text-ink-2 before:size-[5px] before:rounded-full before:bg-accent before:shadow-[0_0_0_3px_var(--color-accent-soft)] motion-safe:animate-rise">
         NOT FOUND
       </p>
-      <h1
-        class="mx-0 mb-0 mt-6 text-[clamp(5rem,20vw,9rem)] font-semibold leading-none tracking-[-0.04em] [font-synthesis-weight:none] motion-safe:animate-rise landscape-short:text-[clamp(3.5rem,14vh,5.5rem)]"
-      >
+      <h1 class="mx-0 mb-0 mt-6 text-[clamp(5rem,20vw,9rem)] font-semibold leading-none tracking-[-0.04em] [font-synthesis-weight:none] motion-safe:animate-rise landscape-short:text-[clamp(3.5rem,14vh,5.5rem)]">
         404
       </h1>
-      <p
-        class="mx-auto mt-[22px] max-w-[32em] text-lg leading-[1.7] text-ink-2 [text-wrap:pretty] motion-safe:animate-rise landscape-short:mt-3.5"
-      >
+      <p class="mx-auto mt-[22px] max-w-[32em] text-lead leading-[1.7] text-ink-2 [text-wrap:pretty] motion-safe:animate-rise landscape-short:mt-3.5">
         出错啦！您访问的页面找不到了。
       </p>
       <a
@@ -105,7 +68,11 @@ import "../styles/404.css";
           stroke-width="1.6"
           aria-hidden="true"
         >
-          <path d="M13 8H3.5M7.2 4.2 3.5 8l3.7 3.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path
+            d="M13 8H3.5M7.2 4.2 3.5 8l3.7 3.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
         返回首页
       </a>

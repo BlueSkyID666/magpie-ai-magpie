@@ -37,9 +37,9 @@ const ROW = [
 const MG = [
   "grid size-[26px] place-items-center rounded-md border font-sans text-meta",
   "font-medium leading-none select-none",
-  "[color:hsl(var(--h)_var(--mg-fs)_var(--mg-fl))]",
-  "[background:hsl(var(--h)_var(--mg-bs)_var(--mg-bl))]",
-  "[border-color:hsl(var(--h)_22%_var(--mg-dl))]",
+  "[color:hsl(var(--h)_var(--mark-fg-s)_var(--mark-fg-l))]",
+  "[background:hsl(var(--h)_var(--mark-bg-s)_var(--mark-bg-l))]",
+  "[border-color:hsl(var(--h)_22%_var(--mark-border-l))]",
   "max-[860px]:[grid-area:mg]"
 ].join(" ");
 const RN = [
@@ -48,7 +48,7 @@ const RN = [
   "max-[860px]:[grid-area:name] max-[860px]:overflow-visible"
 ].join(" ");
 const RD =
-  "rd text-sm leading-5 text-ink-2 line-clamp-2 [text-wrap:pretty] max-[860px]:[grid-area:desc]";
+  "rd text-row leading-5 text-ink-2 line-clamp-2 [text-wrap:pretty] min-[860px]:text-note max-[860px]:[grid-area:desc]";
 const RU = [
   "ru truncate text-right font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]",
   "max-[860px]:[grid-area:url] max-[860px]:text-left"
@@ -57,16 +57,25 @@ const RU = [
 
 <li class={LI}>
   <a
+    data-row
     class={ROW}
     href={item.url}
     target="_blank"
     rel="noopener noreferrer"
     data-search={`${item.name} ${item.description} ${host} ${sectionTitle}`.toLowerCase()}
   >
-    <span class={`mg mg-h${hueOf(item.name)} ${MG}`} aria-hidden="true">{initialOf(item.name)}</span>
-    <span class={RN}>{item.name}</span>
-    <span class={RD}>{item.description}</span>
-    <span class={RU}>{site}</span>
+    <span class={`mg mg-h${hueOf(item.name)} ${MG}`} aria-hidden="true">
+      {initialOf(item.name)}
+    </span>
+    <span data-row-name class={RN}>
+      {item.name}
+    </span>
+    <span data-row-desc class={RD}>
+      {item.description}
+    </span>
+    <span data-row-site class={RU}>
+      {site}
+    </span>
     <svg
       class="ra size-[13px] text-field-line opacity-90 -translate-x-[3px] translate-y-[3px] transition-[opacity,transform,color] duration-150 print:hidden max-[860px]:[grid-area:arrow] max-[860px]:self-start max-[860px]:mt-[5px] max-[860px]:opacity-45 max-[860px]:transform-none"
       viewBox="0 0 16 16"

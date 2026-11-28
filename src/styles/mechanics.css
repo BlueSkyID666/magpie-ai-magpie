@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Magpie · 机制层
+   - @custom-variant：本项目独有的媒体查询变体
+   - @utility：工具类无法表达、或需要在产物里保持稳定的机制类
+   - 全局无障碍降级（reduced-motion）
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ 变体 */
+@custom-variant landscape-short (@media (max-height: 480px) and (orientation: landscape));
+@custom-variant hoverless (@media (hover: none));
+@custom-variant no-transparency (@media (prefers-reduced-transparency: reduce));
+@custom-variant forced (@media (forced-colors: active));
+
+/* 页面内容宽度：1180px，两侧各留 --page-gutter。4 个页面区块共用。 */
+/* 统一焦点环：与原先三件套（outline-2 / outline-accent / offset-2）逐字节等价 */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility page-wrap {
+  margin-inline: auto;
+  width: min(100% - var(--page-gutter) * 2, var(--spacing-wrap));
+}
+
+/* 换肤那一帧整体禁过渡：由 theme.js 在 <html> 上加/删，规避任何补间闪烁 */
+@utility theme-swap {
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    transition: none !important;
+  }
+}
+
+/* 细滚动条：颜色随主题 token */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}
+
+/* 触屏不闪系统高亮 */
+@utility no-tap-highlight {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 横向章节导航的两端渐隐（JS 依滚动位置切换 data-scrollable / data-left） */
+@utility rail-mask-r {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+@utility rail-mask-l {
+  mask-image: linear-gradient(to right, transparent, #000 24px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px);
+}
+@utility rail-mask-lr {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 24px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+}
+
+/* 单字块色相：色相数量与 site.mjs 的 HUE_STEPS 一一对应（8 档） */
+@utility mg-h0 {
+  --h: 168;
+}
+@utility mg-h1 {
+  --h: 182;
+}
+@utility mg-h2 {
+  --h: 196;
+}
+@utility mg-h3 {
+  --h: 210;
+}
+@utility mg-h4 {
+  --h: 224;
+}
+@utility mg-h5 {
+  --h: 238;
+}
+@utility mg-h6 {
+  --h: 252;
+}
+@utility mg-h7 {
+  --h: 266;
+}
+
+/* ------------------------------------------------------------------ 无障碍全局机制 */
+/* reduced-motion 下：滚动不动画、一切过渡与动画压到近似瞬时。工具类无法表达「全局」。 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

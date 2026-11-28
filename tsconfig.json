@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "docs"],
+  "compilerOptions": {
+    /* 项目约定：源文件保持 JS + JSDoc，不引入 .ts（见 docs/plans/2026-11-27-magpie-design.md）。
+       checkJs 先关闭，只让 astro check 校验 .astro 的 Props 与模块导入；后续阶段可逐步打开。 */
+    "checkJs": false
+  }
+}

@@ -1,0 +1,55 @@
+---
+/**
+ * 全站 <head> 的唯一出口。Base 与 404 共用，避免 meta 重复与漂移。
+ *
+ * 说明：元标签 CSP 不支持 frame-ancestors / report-uri，GH Pages 也无法设响应头，
+ * 因此点击劫持防护在本部署形态下无解。
+ */
+interface Props {
+  title: string;
+  /** 社交/SEO 描述；404 不传 */
+  description?: string;
+  /** 绝对地址；404 不传 */
+  canonical?: string;
+  /** 传了才输出 og:* 一组 */
+  siteName?: string;
+  /** 生产环境传入，dev 传 null（否则 Vite HMR / 样式热更新 / dev toolbar 会被拦） */
+  csp?: string | null;
+  noindex?: boolean;
+  iconHref: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  siteName,
+  csp = null,
+  noindex = false,
+  iconHref
+} = Astro.props;
+---
+
+<head>
+  <meta charset="utf-8" />
+  {csp && <meta http-equiv="Content-Security-Policy" content={csp} />}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  {noindex && <meta name="robots" content="noindex" />}
+  <title>{title}</title>
+  {description && <meta name="description" content={description} />}
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta name="color-scheme" content="light dark" />
+  {siteName && (
+    <>
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={siteName} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta name="twitter:card" content="summary" />
+    </>
+  )}
+  <meta name="theme-color" id="theme-color" content="#fbfbfc" />
+  <link rel="icon" href={iconHref} type="image/svg+xml" />
+  <slot />
+</head>

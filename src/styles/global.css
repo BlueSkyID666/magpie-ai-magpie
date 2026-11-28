@@ -1,5 +1,8 @@
-/* 主站入口：tailwind + 主题配置 + 动态类名登记 */
+/* 主站入口：tailwind + token + 机制 + 打印 + 动态类名登记 */
 @import "tailwindcss";
-@import "./theme.css";
-/* site.mjs 动态拼接的色相类扫描器看不到；theme-swap 只在 JS 里出现。显式登记。 */
-@source inline("mg-h0 mg-h1 mg-h2 mg-h3 mg-h4 mg-h5 mg-h6 mg-h7 theme-swap");
+@import "./tokens.css";
+@import "./mechanics.css";
+@import "./print.css";
+/* mg-hN 由 `mg-h${hueOf()}` 拼出来，扫描器看不到，必须显式登记；
+   theme-swap 是脚本里的字面量，扫描器能识别，无需登记。 */
+@source inline("mg-h0 mg-h1 mg-h2 mg-h3 mg-h4 mg-h5 mg-h6 mg-h7");

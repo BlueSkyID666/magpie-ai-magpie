@@ -29,36 +29,64 @@ const meta = project.meta;
   siteName={meta.title}
 >
   <a
-    class="absolute top-2 left-4 z-[60] rounded-card border border-field-line bg-surface px-3.5 py-2 text-sm opacity-0 pointer-events-none [clip-path:inset(50%)] focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:[clip-path:none] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+    class="absolute top-2 left-4 z-[60] rounded-card border border-field-line bg-surface px-3.5 py-2 text-note opacity-0 pointer-events-none [clip-path:inset(50%)] focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:[clip-path:none] focus-ring"
     href="#main"
-    >跳到内容</a
   >
+    跳到内容
+  </a>
 
   <Header siteName={meta.title} count={total} />
   <Masthead description={meta.description} />
 
   <div
-    class="group mx-auto grid w-[min(100%-40px,var(--spacing-wrap))] grid-cols-[var(--spacing-rail)_minmax(0,1fr)] items-start gap-x-16 gap-y-6 pt-10 pb-24 max-[1180px]:grid-cols-1 data-[empty=true]:grid-cols-1 max-[640px]:pt-7 max-[640px]:pb-16 print:block landscape-short:pt-4"
+    data-list-wrap
+    class="group page-wrap grid grid-cols-[var(--spacing-rail)_minmax(0,1fr)] items-start gap-x-16 gap-y-6 pt-10 pb-24 max-[1180px]:grid-cols-1 data-[empty=true]:grid-cols-1 max-[640px]:pt-7 max-[640px]:pb-16 print:block landscape-short:pt-4"
   >
-    <Rail entries={entries.map((s) => ({ anchor: s.anchor, title: s.title, count: s.items.length }))} />
+    <Rail
+      entries={entries.map((s) => ({ anchor: s.anchor, title: s.title, count: s.items.length }))}
+    />
 
-    <main class="min-w-0 focus-visible:outline-none" id="main" tabindex="-1" aria-labelledby="page-title">
-      <p class="sr-only" id="sr-status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <div class="mx-auto max-w-[26rem] px-5 pt-[72px] pb-20 text-center" id="empty" hidden>
-        <p class="m-0 text-row text-ink-2"
-          >没有匹配「<span class="font-semibold text-ink [overflow-wrap:anywhere]" id="empty-q"
-            ></span
-          >」的条目</p
-        >
+    <main
+      class="min-w-0 focus-visible:outline-none"
+      id="main"
+      tabindex="-1"
+      aria-labelledby="page-title"
+    >
+      <p
+        class="sr-only"
+        data-sr-status
+        id="sr-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
+      <div
+        class="mx-auto max-w-[26rem] px-5 pt-[72px] pb-20 text-center"
+        data-empty-state
+        id="empty"
+        hidden
+      >
+        <p class="m-0 text-row text-ink-2">
+          没有匹配「
+          <span
+            class="font-semibold text-ink [overflow-wrap:anywhere]"
+            data-empty-query
+            id="empty-q"
+          ></span>
+          」的条目
+        </p>
         <button
-          class="mt-4 rounded-[7px] border border-field-line bg-surface px-3.5 py-1.5 text-sm text-ink transition-[border-color,color,background-color] duration-150 hover:border-accent hover:text-accent hover:bg-hover active:scale-[0.94] active:duration-[60ms] no-tap-highlight focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+          class="mt-4 rounded-[7px] border border-field-line bg-surface px-3.5 py-1.5 text-note text-ink transition-[border-color,color,background-color] duration-150 hover:border-accent hover:text-accent hover:bg-hover active:scale-[0.94] active:duration-[60ms] no-tap-highlight focus-ring"
+          data-empty-clear
           id="empty-clear"
           type="button"
         >
           清空搜索
         </button>
       </div>
-      {entries.map((section, index) => <SectionCard section={section} index={index} />)}
+      {entries.map((section, index) => (
+        <SectionCard section={section} index={index} />
+      ))}
     </main>
   </div>
 
@@ -78,125 +106,141 @@ const meta = project.meta;
 <script>
   /* 页面 island：主题轮换 + 搜索 + 滚动高亮（即原 app.js 整体，Asture 打成单个 bundle）。 */
   (() => {
-    const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const $ = (selector: string, root: ParentNode = document): Element | null =>
+      root.querySelector(selector);
+    const $$ = (selector: string, root: ParentNode = document): Element[] => [
+      ...root.querySelectorAll(selector)
+    ];
 
-    const setState = (el, name, on) => {
+    /* 用 data-* 表示布尔状态：有值即 "true"，无值即删除。 */
+    const setState = (el: HTMLElement | null, name: string, on: boolean) => {
+      if (!el) return;
       if (on) el.dataset[name] = "true";
       else delete el.dataset[name];
     };
 
     const root = document.documentElement;
-    const hdr = $("#hdr");
-    const input = $("#q");
+    const hdr = $("#hdr") as HTMLElement | null;
+    const input = $("#q") as HTMLInputElement | null;
     const searchBox = input ? input.parentElement : null;
-    const clear = $("#clear");
-    const running = $("#running");
-    const srStatus = $("#sr-status");
-    const empty = $("#empty");
-    const emptyQ = $("#empty-q");
-    const emptyClear = $("#empty-clear");
-    const backTop = $("#back-top");
-    const railNav = $("[data-rail] nav");
-    const wrap = $("#main") ? $("#main").parentElement : null;
+    const clear = $("#clear") as HTMLButtonElement | null;
+    const running = $("#running") as HTMLElement | null;
+    const srStatus = $("#sr-status") as HTMLElement | null;
+    const empty = $("#empty") as HTMLElement | null;
+    const emptyQ = $("#empty-q") as HTMLElement | null;
+    const emptyClear = $("#empty-clear") as HTMLButtonElement | null;
+    const backTop = $("#back-top") as HTMLButtonElement | null;
+    const railNav = $("[data-rail] nav") as HTMLElement | null;
+    const main = $("#main") as HTMLElement | null;
+    const wrap = main ? main.parentElement : null;
 
-    const rows = $$(".row");
-    const secs = $$(".sec");
-    const railLinks = $$("[data-rail] a");
+    const rows = $$(".row") as HTMLElement[];
+    const secs = $$(".sec") as HTMLElement[];
+    const railLinks = $$("[data-rail] a") as HTMLAnchorElement[];
     if (!input || !empty) return;
 
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-
     /* 主题轮换（四套：顺序即按钮次序；调色板在 theme.css） */
-const toggle = document.getElementById("theme");
-const icons = [...document.querySelectorAll("[data-theme-icon]")];
-const themeMeta = document.querySelector('meta[name="theme-color"]');
-const mql = matchMedia("(prefers-color-scheme: dark)");
-const KEY = "magpie-theme";
-const THEMES = ["light", "paper", "dark", "midnight"];
-const LABEL = { light: "浅色", paper: "纸色", dark: "深色", midnight: "夜色" };
-const META_COLOR = {
-  light: "#fbfbfc",
-  paper: "#f8f3e9",
-  dark: "#0a0a0c",
-  midnight: "#070c18"
-};
-const DARK_SET = new Set(["dark", "midnight"]);
-const store = {
-  get() {
-    try {
-      return localStorage.getItem(KEY);
-    } catch {
-      return null;
-    }
-  },
-  set(value) {
-    try {
-      localStorage.setItem(KEY, value);
-    } catch {
-      /* 隐私模式下只在本次会话生效 */
-    }
-  }
-};
-const currentTheme = () => root.dataset.theme || (mql.matches ? "dark" : "light");
-const syncTheme = () => {
-  const theme = currentTheme();
-  root.style.colorScheme = DARK_SET.has(theme) ? "dark" : "light";
-  toggle?.setAttribute("aria-label", `切换主题（当前：${LABEL[theme]}）`);
-  if (themeMeta) themeMeta.content = META_COLOR[theme];
-  for (const icon of icons) icon.hidden = icon.dataset.themeIcon !== theme;
-};
-const applyTheme = () => {
-  root.classList.add("theme-swap");
-  syncTheme();
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => root.classList.remove("theme-swap"));
-  });
-};
-syncTheme();
-toggle?.addEventListener("click", () => {
-  const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
-  root.dataset.theme = next;
-  applyTheme();
-  store.set(next);
-});
-mql.addEventListener("change", () => {
-  if (!root.dataset.theme) applyTheme();
-});
+    const toggle = document.getElementById("theme") as HTMLButtonElement | null;
+    const icons = [...document.querySelectorAll("[data-theme-icon]")] as SVGElement[];
+    const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
+    const mql = matchMedia("(prefers-color-scheme: dark)");
+    const KEY = "magpie-theme";
+    const THEMES = ["light", "paper", "dark", "midnight"];
+    const LABEL: Record<string, string> = {
+      light: "浅色",
+      paper: "纸色",
+      dark: "深色",
+      midnight: "夜色"
+    };
+    const META_COLOR: Record<string, string> = {
+      light: "#fbfbfc",
+      paper: "#f8f3e9",
+      dark: "#0a0a0c",
+      midnight: "#070c18"
+    };
+    const store = {
+      set(value: string) {
+        try {
+          localStorage.setItem(KEY, value);
+        } catch {
+          /* 隐私模式下只在本次会话生效 */
+        }
+      }
+    };
+    const currentTheme = () => root.dataset.theme || (mql.matches ? "dark" : "light");
+    const syncTheme = () => {
+      const theme = currentTheme();
+      toggle?.setAttribute("aria-label", `切换主题（当前：${LABEL[theme]}）`);
+      if (themeMeta) themeMeta.content = META_COLOR[theme];
+      for (const icon of icons) icon.classList.toggle("hidden", icon.dataset.themeIcon !== theme);
+    };
+    const applyTheme = () => {
+      root.classList.add("theme-swap");
+      syncTheme();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => root.classList.remove("theme-swap"));
+      });
+    };
+    syncTheme();
+    toggle?.addEventListener("click", () => {
+      const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+      root.dataset.theme = next;
+      applyTheme();
+      store.set(next);
+    });
+    mql.addEventListener("change", () => {
+      if (!root.dataset.theme) applyTheme();
+    });
 
-    const rowState = rows.map((row) => {
-      const sec = row.closest(".sec");
+    type Part = { el: HTMLElement; text: string; marked: boolean };
+    type RowState = {
+      li: HTMLElement;
+      secId: string;
+      search: string;
+      parts: Part[];
+      hit: boolean;
+      marked: boolean;
+    };
+    const rowState: RowState[] = rows.map((row) => {
+      const sec = row.closest(".sec") as HTMLElement | null;
       return {
-        li: row.parentElement,
-        secId: sec ? sec.dataset.sec : "",
+        li: row.parentElement as HTMLElement,
+        secId: sec ? (sec.dataset.sec ?? "") : "",
         search: row.dataset.search || "",
-        parts: [".rn", ".rd", ".ru"]
-          .map((sel) => {
-            const el = row.querySelector(sel);
-            return el ? { el, text: el.textContent, marked: false } : null;
-          })
-          .filter(Boolean),
+        parts: [".rn", ".rd", ".ru"].flatMap((sel) => {
+          const el = row.querySelector(sel);
+          return el ? [{ el: el as HTMLElement, text: el.textContent ?? "", marked: false }] : [];
+        }),
         hit: true,
         marked: false
       };
     });
 
-    const counts = Object.create(null);
-    const railBadge = new Map(railLinks.map((link) => [link, link.querySelector("[data-count]")]));
+    const counts: Record<string, number> = Object.create(null);
+    const railBadge = new Map<HTMLAnchorElement, HTMLElement | null>(
+      railLinks.map((link): [HTMLAnchorElement, HTMLElement | null] => [
+        link,
+        link.querySelector("[data-count]") as HTMLElement | null
+      ])
+    );
     for (const badge of railBadge.values()) {
-      if (badge) badge.dataset.all = badge.textContent;
+      if (badge) badge.dataset.all = badge.textContent ?? "";
     }
-    const secCount = new Map(
-      secs.map((sec) => [sec.dataset.sec, sec.querySelector("b[data-total]")])
+    const secCount = new Map<string, HTMLElement | null>(
+      secs.map((sec): [string, HTMLElement | null] => [
+        sec.dataset.sec ?? "",
+        sec.querySelector("b[data-total]") as HTMLElement | null
+      ])
     );
 
-    let announceTimer = 0;
+    let announceTimer: ReturnType<typeof setTimeout> | undefined;
     let searchInfo = "";
 
-    const escRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const markIn = (el, re) => {
-      const text = el.textContent;
+    const escRe = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const markIn = (el: HTMLElement, re: RegExp): boolean => {
+      const text = el.textContent ?? "";
       re.lastIndex = 0;
       let match;
       let at = 0;
@@ -221,7 +265,7 @@ mql.addEventListener("change", () => {
       return true;
     };
 
-    let lastQuery = null;
+    let lastQuery: string | null = null;
     let frame = 0;
 
     const runApply = () => {
@@ -270,21 +314,21 @@ mql.addEventListener("change", () => {
 
       let shownSections = 0;
       for (const sec of secs) {
-        const count = counts[sec.dataset.sec] || 0;
+        const count = counts[sec.dataset.sec ?? ""] || 0;
         if (sec.hidden !== (count === 0)) sec.hidden = count === 0;
         if (count > 0) shownSections += 1;
-        const node = secCount.get(sec.dataset.sec);
+        const node = secCount.get(sec.dataset.sec ?? "");
         if (node) {
-          const next = query ? String(count) : node.dataset.total;
+          const next = query ? String(count) : (node.dataset.total ?? "");
           if (node.textContent !== next) node.textContent = next;
         }
       }
 
       for (const link of railLinks) {
-        const count = counts[link.dataset.sec] || 0;
+        const count = counts[link.dataset.sec ?? ""] || 0;
         setState(link, "empty", count === 0);
         const badge = railBadge.get(link);
-        if (badge) badge.textContent = query ? String(count) : badge.dataset.all;
+        if (badge) badge.textContent = query ? String(count) : (badge.dataset.all ?? "");
         const label = link.querySelector(".t");
         if (label) {
           link.setAttribute(
@@ -325,7 +369,7 @@ mql.addEventListener("change", () => {
       setState(searchBox, "value", input.value !== "");
     };
 
-    const resetInput = (refocus = true) => {
+    const resetInput = (refocus: boolean = true) => {
       input.value = "";
       lastQuery = null;
       syncInputUI();
@@ -350,11 +394,12 @@ mql.addEventListener("change", () => {
     if (clear) clear.addEventListener("click", () => resetInput(true));
     if (emptyClear) emptyClear.addEventListener("click", () => resetInput(false));
 
-    const isEditable = (el) =>
-      Boolean(el) && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName));
+    const isEditable = (el: EventTarget | null) =>
+      el instanceof HTMLElement &&
+      (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName));
 
     addEventListener("keydown", (event) => {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.key === "Process") return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
 
       if (event.key === "/" && !isEditable(event.target)) {
@@ -374,9 +419,14 @@ mql.addEventListener("change", () => {
 
     let line = 96;
     let current = "";
-    let lastTitle = null;
-    let lastOn = null;
-    const secTitle = new Map(secs.map((sec) => [sec, sec.querySelector("h2")]));
+    let lastTitle: string | null = null;
+    let lastOn: boolean | null = null;
+    const secTitle = new Map<HTMLElement, HTMLElement | null>(
+      secs.map((sec): [HTMLElement, HTMLElement | null] => [
+        sec,
+        sec.querySelector("h2") as HTMLElement | null
+      ])
+    );
 
     const syncRailMask = () => {
       if (!railNav) return;
@@ -386,7 +436,7 @@ mql.addEventListener("change", () => {
     };
 
     const measure = () => {
-      line = (hdr.offsetHeight || 56) + 40;
+      line = (hdr?.offsetHeight || 56) + 40;
       syncRailMask();
     };
 
@@ -399,7 +449,7 @@ mql.addEventListener("change", () => {
     }
     railNav?.addEventListener("scroll", syncRailMask, { passive: true });
 
-    const scrollActiveIntoView = (force) => {
+    const scrollActiveIntoView = (force: boolean) => {
       if (!railNav || railNav.scrollWidth <= railNav.clientWidth + 4) return;
       if (!force && performance.now() < railHold) return;
       const link = railLinks.find((item) => item.dataset.active === "true");
@@ -411,7 +461,10 @@ mql.addEventListener("change", () => {
         return;
       }
       const max = railNav.scrollWidth - railNav.clientWidth;
-      const next = Math.min(max, Math.max(0, linkRect.left - navRect.left + railNav.scrollLeft - 40));
+      const next = Math.min(
+        max,
+        Math.max(0, linkRect.left - navRect.left + railNav.scrollLeft - 40)
+      );
       if (!force && Math.abs(next - railNav.scrollLeft) <= 1) return;
       railNav.scrollTo({ left: next, behavior: reduceMotion.matches ? "instant" : "smooth" });
     };
@@ -435,7 +488,7 @@ mql.addEventListener("change", () => {
         if (visible.length) hit = visible[visible.length - 1];
       }
 
-      const id = hit ? hit.dataset.sec : "";
+      const id = hit ? (hit.dataset.sec ?? "") : "";
       if (id !== current) {
         current = id;
         for (const link of railLinks) {
@@ -449,7 +502,7 @@ mql.addEventListener("change", () => {
 
       const title = searchInfo || (real && hit ? (secTitle.get(hit)?.textContent ?? "") : "");
       if (title !== lastTitle) {
-        running.textContent = title;
+        if (running) running.textContent = title;
         lastTitle = title;
       }
       const on = title !== "";

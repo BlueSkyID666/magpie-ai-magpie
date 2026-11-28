@@ -14,17 +14,23 @@
     "preview": "npm run site && node scripts/serve.mjs",
     "validate": "node scripts/validate.mjs",
     "check": "node scripts/validate.mjs && node scripts/build.mjs --check",
-    "check:all": "prettier --check . && node scripts/build.mjs --check && npm run site && node --test",
+    "check:dist": "node scripts/check-dist.mjs",
+    "check:astro": "astro check",
+    "check:all": "prettier --check . && node scripts/build.mjs --check && npm run site && npm run check:dist && npm run check:astro && node --test",
     "check:links": "node scripts/check-links.mjs",
     "test": "node --test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
     "astro": "^7.4.13",
     "prettier": "^3.10.1",
-    "tailwindcss": "^4.3.5"
+    "prettier-plugin-astro": "^1.1.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
   }
 }
