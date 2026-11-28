@@ -56,8 +56,7 @@ test("渲染完整页面并替换全部占位符", () => {
 test("章节序号从 01 开始，导航与卡片一致", () => {
   const html = renderSite(project, template);
 
-  assert.ok(html.includes('<span class="n" aria-hidden="true">01</span>'));
-  assert.ok(html.includes('<span class="sec-n" aria-hidden="true">01</span>'));
+  assert.ok((html.match(/aria-hidden="true">01<\/span>/g) ?? []).length === 2);
   assert.ok(html.includes('<b data-total="1">1</b>'));
 });
 
@@ -74,10 +73,9 @@ test("文本与属性均做 HTML 转义", () => {
 test("整行即链接，并对读屏器说明新窗口", () => {
   const html = renderSite(project, template);
 
-  assert.match(html, /<a class="row" href="[^"]+" target="_blank" rel="noopener noreferrer"/);
+  assert.match(html, /<a class="row [^"]*" href="[^"]+" target="_blank" rel="noopener noreferrer"/);
+  assert.ok(html.includes('data-search="a &amp; b'));
   assert.ok(html.includes("（在新标签页打开）"));
-  assert.ok(html.includes('class="rn"'));
-  assert.ok(html.includes('class="ru"'));
 });
 
 test("不产生内联样式，符合 style-src 'self' 的 CSP", () => {
@@ -85,8 +83,8 @@ test("不产生内联样式，符合 style-src 'self' 的 CSP", () => {
 
   assert.doesNotMatch(html, /\sstyle="/);
   assert.doesNotMatch(html, /<style[\s>]/);
-  // 单字块的色相走类名，不走行内变量
-  assert.match(html, /class="mg mg-h[0-7]"/);
+  // 单字块的色相走工具类（mg-h0..7 由 theme.css 定义），不走行内变量
+  assert.match(html, /class="mg mg-h[0-7] /);
 });
 
 test("资源使用相对路径，不依赖第三方", () => {

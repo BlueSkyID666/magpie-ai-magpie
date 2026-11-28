@@ -2,10 +2,16 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+  /** data-* 布尔状态：挂 data-x="true" 或摘掉，供工具类变体选择器匹配。 */
+  const setState = (el, name, on) => {
+    if (on) el.dataset[name] = "true";
+    else delete el.dataset[name];
+  };
+
   const root = document.documentElement;
   const hdr = $("#hdr");
   const input = $("#q");
-  const searchBox = $(".search");
+  const searchBox = input ? input.parentElement : null;
   const clear = $("#clear");
   const running = $("#running");
   const srStatus = $("#sr-status");
@@ -14,18 +20,29 @@
   const emptyClear = $("#empty-clear");
   const toggle = $("#theme");
   const backTop = $("#back-top");
-  const railNav = $(".rail nav");
-  const wrap = $(".wrap");
+  const railNav = $("[data-rail] nav");
+  const wrap = $("#main") ? $("#main").parentElement : null;
 
   const rows = $$(".row");
   const secs = $$(".sec");
-  const railLinks = $$(".rail a");
+  const railLinks = $$("[data-rail] a");
   if (!input || !empty) return;
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ------------------------------------------------------------------ 主题 */
   const KEY = "magpie-theme";
+  /* 四套主题：顺序即按钮轮换顺序。 */
+  const THEMES = ["light", "paper", "dark", "midnight"];
+  const LABEL = { light: "浅色", paper: "纸色", dark: "深色", midnight: "夜色" };
+  const META_COLOR = {
+    light: "#fbfbfc",
+    paper: "#f8f3e9",
+    dark: "#0a0a0c",
+    midnight: "#070c18"
+  };
+  const DARK_SET = new Set(["dark", "midnight"]);
+  const icons = $$("[data-theme-icon]");
   const store = {
     get() {
       try {
@@ -45,13 +62,13 @@
 
   const mql = matchMedia("(prefers-color-scheme: dark)");
   const themeMeta = $("#theme-color");
-  const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : mql.matches);
+  const currentTheme = () => root.dataset.theme || (mql.matches ? "dark" : "light");
   const syncTheme = () => {
-    const dark = isDark();
-    toggle.dataset.dark = String(dark);
-    root.style.colorScheme = root.dataset.theme || "";
-    toggle.setAttribute("aria-pressed", String(dark));
-    if (themeMeta) themeMeta.content = dark ? "#0a0a0c" : "#fbfbfc";
+    const theme = currentTheme();
+    root.style.colorScheme = DARK_SET.has(theme) ? "dark" : "light";
+    toggle.setAttribute("aria-label", `切换主题（当前：${LABEL[theme]}）`);
+    if (themeMeta) themeMeta.content = META_COLOR[theme];
+    for (const icon of icons) icon.hidden = icon.dataset.themeIcon !== theme;
   };
   /* 换肤那一帧整体禁过渡，避免背景瞬变、描边还在补间 */
   const applyTheme = () => {
@@ -63,9 +80,10 @@
   };
   syncTheme();
   toggle.addEventListener("click", () => {
-    root.dataset.theme = isDark() ? "light" : "dark";
+    const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+    root.dataset.theme = next;
     applyTheme();
-    store.set(root.dataset.theme);
+    store.set(next);
   });
   mql.addEventListener("change", () => {
     if (!root.dataset.theme) applyTheme();
@@ -95,7 +113,7 @@
     if (badge) badge.dataset.all = badge.textContent;
   }
   const secCount = new Map(
-    secs.map((sec) => [sec.dataset.sec, sec.querySelector(".sec-c b[data-total]")])
+    secs.map((sec) => [sec.dataset.sec, sec.querySelector("b[data-total]")])
   );
 
   let announceTimer = 0;
@@ -118,6 +136,8 @@
       frag ||= document.createDocumentFragment();
       if (match.index > at) frag.append(text.slice(at, match.index));
       const mark = document.createElement("mark");
+      mark.className =
+        "rounded-[2px] bg-accent/14 px-px -mx-px text-ink [box-decoration-break:clone] forced:bg-[Mark] forced:text-[MarkText] forced:outline";
       mark.textContent = match[0];
       frag.append(mark);
       at = match.index + match[0].length;
@@ -140,6 +160,8 @@
 
     for (const key of Object.keys(counts)) delete counts[key];
     let shownRows = 0;
+    /* 每个章节第一个命中的行：分隔线只落在「可见行之间」 */
+    const firstBySec = new Map();
 
     for (const state of rowState) {
       const hit = query === "" || state.search.includes(query);
@@ -150,6 +172,7 @@
       if (hit) {
         counts[state.secId] = (counts[state.secId] || 0) + 1;
         shownRows += 1;
+        if (!firstBySec.has(state.secId)) firstBySec.set(state.secId, state.li);
       }
       if (state.marked) {
         for (const part of state.parts) {
@@ -169,6 +192,9 @@
         }
       }
     }
+    for (const state of rowState) {
+      setState(state.li, "first", state.hit && firstBySec.get(state.secId) === state.li);
+    }
 
     let shownSections = 0;
     for (const sec of secs) {
@@ -184,7 +210,7 @@
 
     for (const link of railLinks) {
       const count = counts[link.dataset.sec] || 0;
-      link.classList.toggle("is-empty", count === 0);
+      setState(link, "empty", count === 0);
       const badge = railBadge.get(link);
       if (badge) badge.textContent = query ? String(count) : badge.dataset.all;
       const label = link.querySelector(".t");
@@ -199,7 +225,7 @@
     searchInfo = query ? `匹配 ${shownRows} 个条目 · ${shownSections} 个章节` : "";
 
     empty.hidden = shownRows !== 0;
-    wrap.classList.toggle("is-empty", shownSections === 0);
+    setState(wrap, "empty", shownSections === 0);
     if (shownRows === 0 && emptyQ && emptyQ.textContent !== input.value.trim()) {
       emptyQ.textContent = input.value.trim();
     }
@@ -225,7 +251,7 @@
 
   const syncInputUI = () => {
     if (clear) clear.hidden = input.value === "";
-    searchBox?.classList.toggle("has-value", input.value !== "");
+    setState(searchBox, "value", input.value !== "");
   };
 
   const resetInput = (refocus = true) => {
@@ -287,9 +313,9 @@
   const syncRailMask = () => {
     if (!railNav) return;
     const max = railNav.scrollWidth - railNav.clientWidth;
-    railNav.classList.toggle("is-left", railNav.scrollLeft > 2);
+    setState(railNav, "left", railNav.scrollLeft > 2);
     /* 到右端就撤掉右渐隐，避免「假的可滚动」提示 */
-    railNav.classList.toggle("is-scrollable", max > 4 && railNav.scrollLeft < max - 2);
+    setState(railNav, "scrollable", max > 4 && railNav.scrollLeft < max - 2);
   };
 
   const measure = () => {
@@ -310,7 +336,7 @@
   const scrollActiveIntoView = (force) => {
     if (!railNav || railNav.scrollWidth <= railNav.clientWidth + 4) return;
     if (!force && performance.now() < railHold) return;
-    const link = railLinks.find((item) => item.classList.contains("is-active"));
+    const link = railLinks.find((item) => item.dataset.active === "true");
     if (!link) return;
     const navRect = railNav.getBoundingClientRect();
     const linkRect = link.getBoundingClientRect();
@@ -349,7 +375,7 @@
       current = id;
       for (const link of railLinks) {
         const on = link.dataset.sec === id;
-        link.classList.toggle("is-active", on);
+        setState(link, "active", on);
         if (on) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
@@ -364,8 +390,8 @@
     }
     const on = title !== "";
     if (on !== lastOn) {
-      running.classList.toggle("is-on", on);
-      hdr.classList.toggle("is-running", on);
+      setState(running, "on", on);
+      setState(hdr, "running", on);
       lastOn = on;
     }
   }
@@ -373,13 +399,13 @@
   let ticking = false;
   const onFrame = () => {
     ticking = false;
-    hdr.classList.toggle("is-scrolled", scrollY > 8);
+    setState(hdr, "scrolled", scrollY > 8);
     spy();
     if (backTop) {
-      const shown = backTop.classList.contains("show");
+      const shown = backTop.dataset.show === "true";
       /* 迟滞：入场 1.05 屏、退场 0.95 屏，阈值附近不会来回闪 */
       const show = scrollY > innerHeight * (shown ? 0.95 : 1.05);
-      if (shown !== show) backTop.classList.toggle("show", show);
+      if (shown !== show) setState(backTop, "show", show);
     }
   };
   const requestFrame = () => {
