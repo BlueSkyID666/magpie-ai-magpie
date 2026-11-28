@@ -123,11 +123,7 @@ export function labelOf(url) {
       .split("/")
       .filter(Boolean)
       .filter((part) => !TENANT_PREFIX.has(part));
-    if (parts.length >= 2)
-      return `${parts[0]}/${parts
-        .slice(1)
-        .join("/")
-        .replace(/\.git$/, "")}`;
+    if (parts.length >= 2) return `${parts[0]}/${parts[1].replace(/\.git$/, "")}`;
     return parts[0] ?? site;
   } catch {
     return site;

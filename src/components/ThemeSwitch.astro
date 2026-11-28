@@ -51,6 +51,7 @@ import { THEMES } from "../lib/theme.js";
     type="button"
     popovertarget="theme-menu"
     aria-label="选择主题"
+    aria-expanded="false"
   >
     <svg
       class="size-[9px]"
@@ -68,6 +69,8 @@ import { THEMES } from "../lib/theme.js";
     id="theme-menu"
     popover
     data-theme-menu-panel
+    role="group"
+    aria-label="主题选择"
   >
     <p class="px-2.5 pt-1 pb-1.5 font-mono text-meta tracking-[0.12em] text-ink-3 uppercase">
       主题

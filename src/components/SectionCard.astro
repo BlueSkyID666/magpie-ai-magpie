@@ -10,6 +10,7 @@ interface Item {
 }
 
 interface Props {
+  repoUrl: string;
   section: {
     anchor: string;
     title: string;
@@ -20,7 +21,7 @@ interface Props {
   index: number;
 }
 
-const { section, index } = Astro.props;
+const { section, index, repoUrl } = Astro.props;
 
 const SEC = [
   "sec overflow-hidden rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
@@ -74,7 +75,7 @@ const SEC_D = [
       这一节暂时空着，下个版本补上。发现好工具可以
       <a
         class="text-ink-2 underline decoration-line-2 underline-offset-2 hover:text-accent"
-        href="https://github.com/ai-magpie/magpie"
+        href={repoUrl}
       >
         去仓库提一条
       </a>

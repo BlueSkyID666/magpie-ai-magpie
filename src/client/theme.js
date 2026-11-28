@@ -38,6 +38,9 @@ export function initTheme() {
   const meta = /** @type {HTMLMetaElement | null} */ (
     document.querySelector('meta[name="theme-color"]')
   );
+  const trigger = /** @type {HTMLButtonElement | null} */ (
+    document.querySelector("[data-theme-menu]")
+  );
   const mql = matchMedia("(prefers-color-scheme: dark)");
 
   const chosen = () => root.dataset.theme ?? null;
@@ -91,6 +94,12 @@ export function initTheme() {
       toggle?.focus({ preventScroll: true });
     });
   }
+
+  /* 原生 popover 不自动暴露展开状态，这里补一个 aria-expanded */
+  panel?.addEventListener("toggle", (event) => {
+    const open = /** @type {ToggleEvent} */ (event).newState === "open";
+    trigger?.setAttribute("aria-expanded", String(open));
+  });
 
   mql.addEventListener("change", () => {
     if (!chosen()) apply();

@@ -41,7 +41,7 @@ const jsonLd = JSON.stringify({
       "@type": "ListItem",
       position: index + 1,
       name: section.title,
-      url: `${canonical}#${section.anchor}`
+      url: `${canonical}#${encodeURIComponent(section.anchor)}`
     }))
   }
 }).replaceAll("<", "\\u003c");
@@ -94,7 +94,7 @@ const jsonLd = JSON.stringify({
         </button>
       </div>
       {entries.map((section, index) => (
-        <SectionCard section={section} index={index} />
+        <SectionCard section={section} index={index} repoUrl={`https://github.com/${meta.repo}`} />
       ))}
     </main>
   </div>
