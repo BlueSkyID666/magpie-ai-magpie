@@ -25,6 +25,26 @@ const total = entries.reduce(
 );
 const canonical = siteUrl(project.meta);
 const meta = project.meta;
+
+/* 结构化数据：站点 + 章节列表（搜索不可寻址，故不声明 SearchAction） */
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: meta.title,
+  url: canonical,
+  description: meta.description,
+  inLanguage: "zh-CN",
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: entries.length,
+    itemListElement: entries.map((section, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: section.title,
+      url: `${canonical}#${section.anchor}`
+    }))
+  }
+}).replaceAll("<", "\\u003c");
 ---
 
 <Base
@@ -32,6 +52,7 @@ const meta = project.meta;
   description={meta.description}
   canonical={canonical}
   siteName={meta.title}
+  jsonLd={jsonLd}
 >
   <a
     class="absolute top-2 left-4 z-[60] rounded-card border border-field-line bg-surface px-3.5 py-2 text-note opacity-0 pointer-events-none [clip-path:inset(50%)] focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:[clip-path:none] focus-ring"
