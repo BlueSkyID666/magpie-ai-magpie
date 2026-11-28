@@ -13,6 +13,22 @@
 
 /* 页面内容宽度：1180px，两侧各留 --page-gutter。4 个页面区块共用。 */
 /* 统一焦点环：与原先三件套（outline-2 / outline-accent / offset-2）逐字节等价 */
+/* 搜索命中高亮：JS 只负责切分文本，样式留在这里 */
+/* 过滤后第一条可见行不重复上边框：交给选择器，JS 不再逐行写 data-first。
+   不支持 :nth-child(… of S) 的浏览器只会多一条 1px 线，不影响功能。 */
+[data-sec] li:nth-child(1 of :not([hidden])) {
+  border-top-width: 0;
+}
+
+@utility mark-hit {
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  padding-inline: 1px;
+  margin-inline: -1px;
+  color: var(--color-ink);
+  box-decoration-break: clone;
+}
+
 @utility focus-ring {
   &:focus-visible {
     outline: 2px solid var(--color-accent);

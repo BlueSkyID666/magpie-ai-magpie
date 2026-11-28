@@ -49,11 +49,9 @@ const SEC_D = [
         {pad2(index + 1)}
       </span>
       <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]">{section.title}</h2>
-      <span
-        class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums] [&_b]:font-normal"
-        aria-label={`${section.items.length} 个条目`}
-      >
-        <b data-total={section.items.length}>{section.items.length}</b>
+      <span class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]">
+        <span data-total={section.items.length}>{section.items.length}</span>
+        <span class="sr-only">&nbsp;个条目</span>
       </span>
     </div>
     <p class={SEC_D}>{section.description}</p>

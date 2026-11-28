@@ -18,7 +18,7 @@ const host = hostOf(item.url);
 const site = siteOf(item.url);
 const hint = host && host !== site ? `，${host}` : "";
 
-const LI = "border-t border-line first:border-t-0 data-[first=true]:border-t-0";
+const LI = "border-t border-line first:border-t-0";
 const ROW = [
   "row grid grid-cols-(--row-cols) items-center gap-4 min-h-14 px-5 py-3",
   "no-underline transition-colors duration-150",
