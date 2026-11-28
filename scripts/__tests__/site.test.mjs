@@ -47,7 +47,7 @@ test("产物：主页面结构与安全基线（依赖先跑 site 构建）", as
   assert.ok(/^<!doctype html>/i.test(html));
   assert.ok(html.includes("<title>Magpie · AI 工具与资源清单</title>"));
   assert.ok(html.includes('rel="canonical"'));
-  assert.ok((html.match(/class="row /g) ?? []).length > 100);
+  assert.ok((html.match(/class="row-link"/g) ?? []).length > 100);
   assert.ok(html.includes("data-search="));
   assert.ok(html.includes("（在新标签页打开"));
   /* CSP 基线：无内联样式、无内联脚本、无第三方资源 */
@@ -59,7 +59,7 @@ test("产物：主页面结构与安全基线（依赖先跑 site 构建）", as
 test("产物：404 保持单文件且无外链样式", async () => {
   const html = await readFile(resolve(import.meta.dirname, "../../dist/404.html"), "utf8");
 
-  assert.ok(html.includes("出错啦！您访问的页面找不到了。"));
+  assert.ok(html.includes("这一页不在清单里。"));
   assert.ok(html.includes("<style>"));
   assert.ok(!html.includes('rel="stylesheet"'));
 });

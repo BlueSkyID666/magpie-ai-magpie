@@ -6,8 +6,8 @@ import {
   findStylesheetLinks
 } from "../../src/integrations/lib/html-assets.js";
 
-/** 阶段 4（mg-row）之后应收紧到 180 KB；先留一个宽松上限挡住回退。 */
-const INDEX_SIZE_BUDGET = 520 * 1024;
+/** 条目行改为组件类后（2026-11-28）约 200 KB；上限留 10% 余量挡住回退。 */
+const INDEX_SIZE_BUDGET = 220 * 1024;
 const NOT_FOUND_SIZE_BUDGET = 20 * 1024;
 
 /**

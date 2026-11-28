@@ -33,14 +33,19 @@ const SEC_H = [
   "max-[640px]:px-4 max-[640px]:pt-3.5 max-[640px]:pb-[13px]"
 ].join(" ");
 const SEC_D = [
-  "ml-auto min-w-0 basis-auto text-right text-note leading-[1.6] text-ink-2",
+  "ml-auto min-w-0 basis-auto text-left text-note leading-[1.6] text-ink-2",
   "[text-wrap:pretty] [text-spacing-trim:space-first]",
   "max-[860px]:basis-full max-[860px]:ml-0 max-[860px]:text-left max-[640px]:text-[12.5px]"
 ].join(" ");
 ---
 
-<section class={SEC} id={section.anchor} data-sec={section.anchor}>
-  <header class={SEC_H}>
+<section
+  class={SEC}
+  id={section.anchor}
+  data-sec={section.anchor}
+  aria-labelledby={`${section.anchor}-title`}
+>
+  <header class={SEC_H} print:break-after-avoid>
     <div class="flex flex-none items-baseline gap-2">
       <span
         class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
@@ -48,7 +53,9 @@ const SEC_D = [
       >
         {pad2(index + 1)}
       </span>
-      <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]">{section.title}</h2>
+      <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]" id={`${section.anchor}-title`}>
+        {section.title}
+      </h2>
       <span class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]">
         <span data-total={section.items.length}>{section.items.length}</span>
         <span class="sr-only">&nbsp;个条目</span>
@@ -63,10 +70,17 @@ const SEC_D = [
   )}
   {section.items.length === 0 ? (
     <p class="m-0 px-5 pt-7 pb-[30px] text-note text-ink-3 max-[640px]:px-4">
-      暂无收录，欢迎提交 PR。
+      这一节暂时空着，下个版本补上。发现好工具可以
+      <a
+        class="text-ink-2 underline decoration-line-2 underline-offset-2 hover:text-accent"
+        href="https://github.com/ai-magpie/magpie"
+      >
+        去仓库提一条
+      </a>
+      。
     </p>
   ) : (
-    <ul class="m-0 list-none p-0 print:[&>li]:break-inside-avoid">
+    <ul class="m-0 list-none p-0 print:[&>li]:break-inside-avoid" role="list">
       {section.items.map((item) => (
         <Row item={item} sectionTitle={section.title} />
       ))}

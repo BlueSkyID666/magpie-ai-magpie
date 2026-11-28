@@ -98,7 +98,6 @@ const meta = project.meta;
   <Footer
     siteName={meta.title}
     tagline={meta.tagline}
-    contributing={meta.contributing ?? ""}
     repoUrl={`https://github.com/${meta.repo}`}
     repo={meta.repo}
     license={meta.license}
@@ -106,16 +105,22 @@ const meta = project.meta;
     count={total}
   />
   <BackTop />
+  <!-- 打印稿的出处：屏幕上隐藏，纸上补上仓库与日期 -->
+  <p class="hidden print:block page-wrap pt-6 font-mono text-[9pt] text-[#555]">
+    {meta.title} · https://github.com/{meta.repo} · 更新于 {meta.updated}
+  </p>
 </Base>
 
 <script>
   import { initBackTop } from "../client/backtop.js";
+  import { initLayout } from "../client/layout.js";
   import { initSearch } from "../client/search.js";
   import { initSpy } from "../client/spy.js";
   import { initTheme } from "../client/theme.js";
 
   /* 四个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
   initTheme();
+  initLayout();
   const spy = initSpy();
   initSearch({
     onInfo: (info) => spy.setInfo(info),

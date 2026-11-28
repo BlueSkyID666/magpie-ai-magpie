@@ -104,5 +104,35 @@ export function initialOf(name) {
   return [...String(name).trim()][0] ?? "·";
 }
 
+/** 多租户域名：站点列显示 owner/repo 比重复的域名更有信息量。 */
+const MULTI_TENANT = new Set(["github.com", "gitee.com", "gitlab.com", "huggingface.co", "hf.co"]);
+const TENANT_PREFIX = new Set(["spaces", "datasets", "models", "collections"]);
+
+/**
+ * 列表「站点」列：多租户域名取路径前两段（去掉 spaces/datasets 这类前缀），
+ * 其余仍显示可注册域名。
+ * @param {string} url
+ * @returns {string}
+ */
+export function labelOf(url) {
+  const host = hostOf(url);
+  const site = siteOf(url);
+  if (!MULTI_TENANT.has(host)) return site;
+  try {
+    const parts = new URL(url).pathname
+      .split("/")
+      .filter(Boolean)
+      .filter((part) => !TENANT_PREFIX.has(part));
+    if (parts.length >= 2)
+      return `${parts[0]}/${parts
+        .slice(1)
+        .join("/")
+        .replace(/\.git$/, "")}`;
+    return parts[0] ?? site;
+  } catch {
+    return site;
+  }
+}
+
 /** @param {number} value */
 const pad2 = (value) => String(value).padStart(2, "0");

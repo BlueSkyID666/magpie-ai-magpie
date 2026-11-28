@@ -6,7 +6,7 @@
    ========================================================================== */
 
 /* ------------------------------------------------------------------ 变体 */
-@custom-variant landscape-short (@media (max-height: 480px) and (orientation: landscape));
+@custom-variant landscape-short (@media (max-height: 480px) and (orientation: landscape) and (pointer: coarse));
 @custom-variant hoverless (@media (hover: none));
 @custom-variant no-transparency (@media (prefers-reduced-transparency: reduce));
 @custom-variant forced (@media (forced-colors: active));
@@ -128,6 +128,11 @@
   }
 }
 
+/* 无 JS：搜索框是死控件，藏掉（theme-boot 会给 <html> 加 .js） */
+html:not(.js) [data-search-box] {
+  display: none;
+}
+
 /* 主题面板：原生 popover 的默认背板太抢眼，换透明的（点外部仍可关闭）。 */
 #theme-menu::backdrop {
   background: transparent;
@@ -136,6 +141,187 @@
 /* 不支持 popover 的浏览器：隐藏下拉触发键，二态切换仍然可用。 */
 @supports not selector(:popover-open) {
   [data-theme-menu] {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   文档级机制：滚动行为、滚动条、iOS 字号膨胀、锚点补偿。
+   这些不属于任何组件，不该以工具类的形式挂在 <html> 的 class 上。
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--spacing-hdr) + 20px);
+  @media (width <= 1180px) {
+    scroll-padding-top: calc(var(--spacing-hdr) + 65px);
+  }
+}
+
+/* ==========================================================================
+   条目行（Row）：全站唯一被复制 165 次的元素。
+   解剖结构写成组件类，标记里只留语义与 data-* 钩子——
+   否则单条要背 1.9 KB 工具类，整页 HTML 三分之一是重复的 class。
+   ========================================================================== */
+
+@utility row-item {
+  border-top: 1px solid var(--color-line);
+  &:first-child {
+    border-top-width: 0;
+  }
+}
+
+@utility row-link {
+  display: grid;
+  grid-template-columns: var(--row-cols);
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  min-height: 3.5rem;
+  padding: 0.75rem 1.25rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out-cjk);
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin-top: 4px;
+
+  &:hover {
+    background-color: var(--color-hover);
+  }
+  &:active {
+    background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    transition-duration: 60ms;
+  }
+  &:hover [data-row-arrow] {
+    color: var(--color-accent);
+    opacity: 1;
+    transform: none;
+  }
+  &:focus-visible {
+    border-radius: var(--radius-mark);
+    outline: 2px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+  @media (hover: none) {
+    &:hover {
+      background-color: transparent;
+    }
+    &:hover [data-row-arrow] {
+      color: var(--color-field-line);
+      transform: none;
+    }
+  }
+  @media (width <= 860px) {
+    grid-template-columns: 26px minmax(0, 1fr) 16px;
+    grid-template-areas:
+      "mg name arrow"
+      "mg url arrow"
+      "mg desc arrow";
+    align-items: start;
+    column-gap: calc(var(--spacing) * 3);
+    row-gap: calc(var(--spacing) * 0.5);
+    padding-block: 0.75rem;
+  }
+  @media print {
+    padding-inline: 0;
+  }
+}
+
+@utility row-mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid hsl(var(--h) 22% var(--mark-border-l));
+  border-radius: var(--radius-mark);
+  background: hsl(var(--h) var(--mark-bg-s) var(--mark-bg-l));
+  color: hsl(var(--h) var(--mark-fg-s) var(--mark-fg-l));
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+  @media (width <= 860px) {
+    grid-area: mg;
+  }
+}
+
+@utility row-name {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  font-size: var(--text-row);
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-synthesis-weight: none;
+  @media (width <= 1000px) {
+    white-space: normal;
+  }
+  @media (width <= 860px) {
+    grid-area: name;
+    overflow: visible;
+  }
+}
+
+@utility row-desc {
+  font-size: var(--text-row);
+  line-height: 1.25rem;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  @media (width >= 860px) {
+    font-size: var(--text-note);
+  }
+  @media (width <= 860px) {
+    grid-area: desc;
+  }
+  @media print {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: none;
+  }
+}
+
+@utility row-site {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  @media (width <= 860px) {
+    grid-area: url;
+    text-align: left;
+  }
+}
+
+@utility row-arrow {
+  width: 13px;
+  height: 13px;
+  color: var(--color-field-line);
+  opacity: 0.9;
+  transform: translate(-3px, 3px);
+  transition:
+    opacity 150ms var(--ease-out-cjk),
+    transform 150ms var(--ease-out-cjk),
+    color 150ms var(--ease-out-cjk);
+  @media (width <= 860px) {
+    grid-area: arrow;
+    align-self: start;
+    margin-top: 5px;
+    opacity: 0.45;
+    transform: none;
+  }
+  @media print {
     display: none;
   }
 }
