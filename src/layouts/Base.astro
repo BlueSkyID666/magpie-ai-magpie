@@ -1,0 +1,45 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  siteName: string;
+}
+
+const { title, description, canonical, siteName } = Astro.props;
+---
+
+<html
+  lang="zh-CN"
+  class="scroll-smooth scrollbar-thin [-webkit-text-size-adjust:100%] [text-size-adjust:100%] scroll-pt-[calc(var(--spacing-hdr)+20px)] max-[1180px]:scroll-pt-[calc(var(--spacing-hdr)+65px)] motion-reduce:scroll-auto"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" id="theme-color" content="#fbfbfc" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <!-- 首屏前确定主题，避免深色偏好用户看到闪白 -->
+    <script is:inline src="assets/theme.js"></script>
+  </head>
+  <body
+    class="bg-bg font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]"
+  >
+    <slot />
+  </body>
+</html>

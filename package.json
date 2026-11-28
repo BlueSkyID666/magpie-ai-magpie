@@ -6,15 +6,15 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "site": "node scripts/build-site.mjs",
-    "preview": "node scripts/build-site.mjs && node scripts/serve.mjs",
+    "site": "node scripts/validate.mjs && astro build",
+    "preview": "npm run site && node scripts/serve.mjs",
     "validate": "node scripts/validate.mjs",
     "check": "node scripts/validate.mjs && node scripts/build.mjs --check",
-    "check:all": "prettier --check . && node scripts/validate.mjs && node scripts/build.mjs --check && node scripts/build-site.mjs && node --test",
+    "check:all": "prettier --check . && node scripts/build.mjs --check && npm run site && node --test",
     "check:links": "node scripts/check-links.mjs",
     "test": "node --test",
     "format": "prettier --write .",
@@ -22,6 +22,8 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5"
   }

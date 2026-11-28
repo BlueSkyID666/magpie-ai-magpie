@@ -1,5 +1,0 @@
-/* 404 入口：只扫描 404.html，产物由 build-site.mjs 内联进 dist/404.html（保持零请求单文件） */
-@import "tailwindcss" source(none);
-@import "./theme.css";
-@source "../404.html";
-@source inline("theme-swap");

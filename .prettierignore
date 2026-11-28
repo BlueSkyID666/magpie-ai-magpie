@@ -2,3 +2,6 @@ dist/
 docs/
 .link-check.local.json
 package-lock.json
+src/**/*.astro
+astro.config.mjs
+.astro/

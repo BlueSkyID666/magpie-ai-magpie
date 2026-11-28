@@ -1,0 +1,63 @@
+---
+interface Props {
+  siteName: string;
+  tagline: string;
+  contributing: string;
+  repoUrl: string;
+  repo: string;
+  license: string;
+  sectionCount: number;
+  count: number;
+}
+
+const { siteName, tagline, contributing, repoUrl, repo, license, sectionCount, count } =
+  Astro.props;
+
+const LINK = [
+  "relative border-b border-line-2 pb-px no-underline text-ink-2 transition-colors duration-150",
+  "hover:border-accent hover:text-accent after:absolute after:-inset-y-3 after:inset-x-0",
+  "forced:border-[ButtonBorder] print:after:content-[attr(href)] print:after:ms-[0.35em]",
+  "print:after:text-[9pt] print:after:text-[#555]"
+].join(" ");
+---
+
+<footer class="border-t border-line print:hidden">
+  <div
+    class="mx-auto grid w-[min(100%-40px,var(--spacing-wrap))] grid-cols-[1fr_auto] items-start gap-x-10 gap-y-6 pt-8 pb-11 text-sm text-ink-3 max-[640px]:grid-cols-1 max-[640px]:pb-[calc(44px+env(safe-area-inset-bottom))] print:grid-cols-1"
+  >
+    <div>
+      <div class="flex items-center gap-2 text-ink font-semibold text-sm">
+        <svg class="size-4 rounded-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect
+            class="forced:fill-[Canvas] forced:stroke-[CanvasText]"
+            width="32"
+            height="32"
+            rx="8.5"
+            fill="var(--color-ink)"
+          />
+          <path
+            d="M10.2 21.2V11l5.8 5.8L21.8 11v10.2"
+            fill="none"
+            stroke="var(--color-bg)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="24.4" cy="8.6" r="2" fill="var(--color-accent)" />
+        </svg>
+        <span>{siteName}</span>
+      </div>
+      <p class="mt-2.5 max-w-[34em] leading-[1.65] text-ink-2">{tagline}</p>
+      <p class="mt-1.5 max-w-[38em] leading-[1.65]">{contributing}</p>
+    </div>
+    <nav class="flex flex-wrap gap-4 font-mono text-meta" aria-label="相关链接">
+      <a class={LINK} href={repoUrl}>{repo}</a>
+      <a class={LINK} href={`${repoUrl}/blob/main/LICENSE`}>{license}</a>
+    </nav>
+    <div class="col-span-full flex flex-wrap gap-4 font-mono text-meta [font-variant-numeric:tabular-nums]">
+      <span>{sectionCount} 个章节</span>
+      <span>{count} 个条目</span>
+      <span>内容维护在 data/</span>
+    </div>
+  </div>
+</footer>

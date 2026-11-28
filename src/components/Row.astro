@@ -1,0 +1,82 @@
+---
+import { hostOf, hueOf, initialOf, siteOf } from "../../scripts/lib/site.mjs";
+
+interface Item {
+  name: string;
+  url: string;
+  description: string;
+}
+
+interface Props {
+  item: Item;
+  sectionTitle: string;
+}
+
+const { item, sectionTitle } = Astro.props;
+
+const host = hostOf(item.url);
+const site = siteOf(item.url);
+const hint = host && host !== site ? `，${host}` : "";
+
+const LI = "border-t border-line first:border-t-0 data-[first=true]:border-t-0";
+const ROW = [
+  "row grid grid-cols-(--row-cols) items-center gap-4 min-h-14 px-5 py-3",
+  "no-underline transition-colors duration-150",
+  "hover:bg-hover active:bg-accent/8 active:duration-[60ms]",
+  "hoverless:hover:bg-transparent",
+  "hover:[&_.ra]:text-accent hover:[&_.ra]:opacity-100 hover:[&_.ra]:transform-none",
+  "hoverless:hover:[&_.ra]:text-field-line hoverless:hover:[&_.ra]:transform-none",
+  "no-tap-highlight [scroll-margin-top:4px]",
+  "focus-visible:-outline-offset-3 focus-visible:rounded-md focus-visible:outline-2",
+  "focus-visible:outline-accent forced:border-[ButtonBorder]",
+  "max-[860px]:grid-cols-[26px_minmax(0,1fr)_16px]",
+  "max-[860px]:[grid-template-areas:'mg_name_arrow'_'mg_url_arrow'_'mg_desc_arrow']",
+  "max-[860px]:items-start max-[860px]:gap-x-3 max-[860px]:gap-y-0.5 max-[860px]:py-3",
+  "print:px-0"
+].join(" ");
+const MG = [
+  "grid size-[26px] place-items-center rounded-md border font-sans text-meta",
+  "font-medium leading-none select-none",
+  "[color:hsl(var(--h)_var(--mg-fs)_var(--mg-fl))]",
+  "[background:hsl(var(--h)_var(--mg-bs)_var(--mg-bl))]",
+  "[border-color:hsl(var(--h)_22%_var(--mg-dl))]",
+  "max-[860px]:[grid-area:mg]"
+].join(" ");
+const RN = [
+  "rn block truncate font-sans text-row font-medium [font-synthesis-weight:none]",
+  "tracking-[-0.008em] max-[1000px]:whitespace-normal",
+  "max-[860px]:[grid-area:name] max-[860px]:overflow-visible"
+].join(" ");
+const RD =
+  "rd text-sm leading-5 text-ink-2 line-clamp-2 [text-wrap:pretty] max-[860px]:[grid-area:desc]";
+const RU = [
+  "ru truncate text-right font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]",
+  "max-[860px]:[grid-area:url] max-[860px]:text-left"
+].join(" ");
+---
+
+<li class={LI}>
+  <a
+    class={ROW}
+    href={item.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-search={`${item.name} ${item.description} ${host} ${sectionTitle}`.toLowerCase()}
+  >
+    <span class={`mg mg-h${hueOf(item.name)} ${MG}`} aria-hidden="true">{initialOf(item.name)}</span>
+    <span class={RN}>{item.name}</span>
+    <span class={RD}>{item.description}</span>
+    <span class={RU}>{site}</span>
+    <svg
+      class="ra size-[13px] text-field-line opacity-90 -translate-x-[3px] translate-y-[3px] transition-[opacity,transform,color] duration-150 print:hidden max-[860px]:[grid-area:arrow] max-[860px]:self-start max-[860px]:mt-[5px] max-[860px]:opacity-45 max-[860px]:transform-none"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5M6.2 4.5h5.3v5.3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span class="sr-only">（在新标签页打开{hint}）</span>
+  </a>
+</li>

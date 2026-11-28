@@ -1,0 +1,161 @@
+---
+interface Props {
+  siteName: string;
+  count: number;
+}
+
+const { siteName, count } = Astro.props;
+---
+
+<header
+  id="hdr"
+  class="group sticky top-0 z-20 bg-bg/88 backdrop-blur-[10px] supports-[not((-webkit-backdrop-filter:blur(1px))or(backdrop-filter:blur(1px)))]:bg-bg no-transparency:bg-bg no-transparency:backdrop-blur-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:opacity-0 after:transition-opacity after:duration-200 after:ease-out-cjk data-[scrolled=true]:after:opacity-100 print:hidden"
+>
+  <div
+    class="mx-auto flex h-[var(--spacing-hdr)] w-[min(100%-40px,var(--spacing-wrap))] items-center gap-3.5 max-[640px]:h-auto max-[640px]:flex-wrap max-[640px]:gap-y-2 max-[640px]:py-[9px]"
+  >
+    <a
+      class="inline-flex flex-none items-center gap-2 font-semibold text-row tracking-[-0.01em] text-ink no-underline"
+      href="./"
+      aria-label={`${siteName} 首页`}
+    >
+      <svg class="size-[22px] rounded-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect
+          class="forced:fill-[Canvas] forced:stroke-[CanvasText]"
+          width="32"
+          height="32"
+          rx="8.5"
+          fill="var(--color-ink)"
+        />
+        <path
+          d="M10.2 21.2V11l5.8 5.8L21.8 11v10.2"
+          fill="none"
+          stroke="var(--color-bg)"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <circle cx="24.4" cy="8.6" r="2" fill="var(--color-accent)" />
+      </svg>
+      <span>{siteName}</span>
+    </a>
+    <span
+      class="h-4 w-px shrink-0 bg-line-2 opacity-0 transition-opacity duration-[250ms] max-[420px]:hidden group-data-[running=true]:opacity-100"
+      aria-hidden="true"
+    ></span>
+    <span
+      id="running"
+      class="truncate text-sm text-ink-2 opacity-0 translate-y-[2px] transition-[opacity,transform] duration-[250ms] max-[420px]:hidden data-[on=true]:opacity-100 data-[on=true]:translate-y-0"
+      aria-hidden="true"
+    ></span>
+    <div class="ml-auto flex items-center gap-3 max-[640px]:[display:contents]">
+      <button
+        class="relative grid size-8 place-items-center rounded-btn border border-transparent bg-transparent text-ink-2 transition-colors duration-[120ms] ease-out-cjk hover:border-line hover:bg-hover hover:text-ink active:scale-[0.94] active:duration-[60ms] no-tap-highlight after:absolute after:-inset-1.5 after:rounded-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+        id="theme"
+        type="button"
+        aria-label="切换主题"
+      >
+        <svg
+          class="size-[15px]"
+          data-theme-icon="light"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          aria-hidden="true"
+        >
+          <circle cx="8" cy="8" r="3.2" />
+          <path
+            d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M2.8 2.8l1.1 1.1M12.1 12.1l1.1 1.1M13.2 2.8l-1.1 1.1M3.9 12.1l-1.1 1.1"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          class="size-[15px]"
+          data-theme-icon="paper"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          aria-hidden="true"
+          hidden
+        >
+          <path d="M4 2.5h5l3 3v8H4z" stroke-linejoin="round" />
+          <path d="M9 2.5v3h3" stroke-linejoin="round" />
+        </svg>
+        <svg
+          class="size-[15px]"
+          data-theme-icon="dark"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          aria-hidden="true"
+          hidden
+        >
+          <path
+            d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg
+          class="size-[15px]"
+          data-theme-icon="midnight"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          aria-hidden="true"
+          hidden
+        >
+          <path
+            d="M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.4 4.4l1.5 1.5M10.1 10.1l1.5 1.5M11.6 4.4l-1.5 1.5M5.9 10.1l-1.5 1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <div
+        class="group flex h-8 w-[248px] items-center rounded-btn border border-field-line bg-surface transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent-soft min-[641px]:max-[1180px]:w-[min(248px,34vw)] max-[640px]:order-5 max-[640px]:w-full max-[640px]:basis-full forced:border-[ButtonBorder]"
+      >
+        <svg
+          class="ml-2 size-[13px] shrink-0 text-ink-3"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="7" cy="7" r="4.4" />
+          <path d="m10.4 10.4 3 3" stroke-linecap="round" />
+        </svg>
+        <label class="sr-only" for="q">搜索条目</label>
+        <input
+          id="q"
+          class="h-full min-w-0 flex-1 appearance-none border-0 bg-transparent px-1.5 text-sm text-ink outline-none caret-accent placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden max-[640px]:text-base forced:focus-visible:outline-2 forced:focus-visible:outline-[Highlight] forced:focus-visible:-outline-offset-3"
+          type="search"
+          placeholder={`搜索 ${count} 个条目…`}
+          autocomplete="off"
+          spellcheck="false"
+          aria-keyshortcuts="/"
+          enterkeyhint="search"
+        />
+        <button
+          class="grid size-[18px] mr-1.5 place-items-center rounded-full bg-transparent text-[15px] leading-none text-ink-3 hover:bg-hover hover:text-ink active:scale-[0.94] active:duration-[60ms] no-tap-highlight after:absolute after:-inset-[3px]"
+          id="clear"
+          type="button"
+          aria-label="清除搜索"
+          hidden
+        >
+          ×
+        </button>
+        <kbd
+          class="mr-1.5 rounded-sm border border-line bg-bg px-[5px] py-px text-meta leading-[1.5] text-ink-3 group-focus-within:hidden group-data-[value=true]:hidden"
+          aria-hidden="true"
+          >/</kbd
+        >
+      </div>
+    </div>
+  </div>
+</header>
+

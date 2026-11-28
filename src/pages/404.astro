@@ -1,3 +1,7 @@
+---
+import "../styles/404.css";
+---
+
 <!doctype html>
 <html lang="zh-CN">
   <head>
@@ -13,7 +17,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230f1115'/%3E%3Cpath d='M10.2 21.2V11l5.8 5.8L21.8 11v10.2' fill='none' stroke='%23f4f4f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.4' cy='8.6' r='2' fill='%232dd4bf'/%3E%3C/svg%3E"
     />
     <!-- 与主站 theme.js 相同：首帧前敲定主题，深色用户不闪白，手动选择的主题也不丢 -->
-    <script>
+    <script is:inline>
       try {
         var saved = localStorage.getItem("magpie-theme");
         if (saved === "dark" || saved === "light" || saved === "paper" || saved === "midnight") {
@@ -41,8 +45,6 @@
         }[theme];
       }
     </script>
-    <!-- 构建时由 build-site.mjs 把 404.css 的编译产物内联到这里，保持单文件零请求 -->
-    <!-- INLINE_CSS -->
   </head>
   <body
     class="flex min-h-screen min-h-svh flex-col bg-bg p-[max(20px,env(safe-area-inset-top))] px-6 pb-[calc(40px+env(safe-area-inset-bottom))] font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]"
@@ -103,17 +105,13 @@
           stroke-width="1.6"
           aria-hidden="true"
         >
-          <path
-            d="M13 8H3.5M7.2 4.2 3.5 8l3.7 3.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
+          <path d="M13 8H3.5M7.2 4.2 3.5 8l3.7 3.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         返回首页
       </a>
     </main>
 
-    <script>
+    <script is:inline>
       /* GitHub Pages 项目站点会把 404 停在丢失的路径上，出口要修回站点根。 */
       var isProjectPage = location.hostname.endsWith(".github.io");
       var segment = location.pathname.split("/").filter(Boolean)[0];

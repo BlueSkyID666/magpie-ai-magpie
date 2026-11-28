@@ -1,0 +1,5 @@
+/* 404 入口：只扫描 404.astro，产物由构建钩子内联进 dist/404.html（保持零请求单文件） */
+@import "tailwindcss" source(none);
+@import "./theme.css";
+@source "../pages/404.astro";
+@source inline("theme-swap");
