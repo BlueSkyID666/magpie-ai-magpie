@@ -114,22 +114,9 @@
   --h: 266;
 }
 
-/* ------------------------------------------------------------------ 无障碍全局机制 */
-/* reduced-motion 下：滚动不动画、一切过渡与动画压到近似瞬时。工具类无法表达「全局」。 */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-/* 无 JS：搜索框是死控件，藏掉（theme-boot 会给 <html> 加 .js） */
-html:not(.js) [data-search-box] {
+/* 无 JS：搜索框与主题控件都是死控件，藏掉（theme-boot 会给 <html> 加 .js） */
+html:not(.js) [data-search-box],
+html:not(.js) [data-theme-switch] {
   display: none;
 }
 
@@ -323,5 +310,19 @@ html {
   }
   @media print {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ 无障碍全局机制 */
+/* reduced-motion 下：滚动不动画、一切过渡与动画压到近似瞬时。工具类无法表达「全局」。 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

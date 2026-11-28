@@ -43,6 +43,8 @@
 
   /* 页面左右留白：容器宽度与移动端导航出血共用这一个值 */
   --page-gutter: 20px;
+  /* 桌面端头部固定高度；--spacing-hdr 是 JS 实测后的“真实占用”，用于锚点与粘性定位 */
+  --header-h: 56px;
   --spacing-hdr: 56px;
   --spacing-wrap: 1180px;
   --spacing-rail: 224px;

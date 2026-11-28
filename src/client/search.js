@@ -186,13 +186,6 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} } = {}) {
       setState(link, "empty", count === 0);
       const badge = railCount.get(link);
       if (badge) badge.textContent = raw ? String(count) : (badge.dataset.all ?? "");
-      const title = link.querySelector("[data-rail-title]");
-      if (title) {
-        const suffix = raw
-          ? `${count} 个匹配`
-          : `${link.getAttribute("data-total") ?? count} 个条目`;
-        link.setAttribute("aria-label", `${title.textContent ?? ""}，${suffix}`);
-      }
     }
 
     onInfo(raw ? `匹配 ${shownRows} 个条目 · ${shownSections} 个章节` : "");

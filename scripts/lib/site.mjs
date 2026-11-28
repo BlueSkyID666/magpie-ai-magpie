@@ -79,7 +79,7 @@ function hashOf(value) {
 
 /**
  * 单字块按名称取色：同名同色、不同条目之间保持一点节奏。
- * 色相数量与 theme.css 里的 mg-h* 工具类一一对应。
+ * 色相数量与 mechanics.css 里的 .mg-h* 工具类一一对应。
  */
 const HUE_STEPS = 8;
 

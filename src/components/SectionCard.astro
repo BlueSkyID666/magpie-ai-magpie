@@ -29,6 +29,7 @@ const SEC = [
 ].join(" ");
 const SEC_H = [
   "flex items-baseline gap-x-4 border-b border-line bg-head px-5 pt-[15px] pb-3.5",
+  "print:break-after-avoid",
   "max-[860px]:flex-wrap max-[860px]:gap-y-1.5",
   "max-[640px]:px-4 max-[640px]:pt-3.5 max-[640px]:pb-[13px]"
 ].join(" ");
@@ -45,7 +46,7 @@ const SEC_D = [
   data-sec={section.anchor}
   aria-labelledby={`${section.anchor}-title`}
 >
-  <header class={SEC_H} print:break-after-avoid>
+  <header class={SEC_H}>
     <div class="flex flex-none items-baseline gap-2">
       <span
         class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"

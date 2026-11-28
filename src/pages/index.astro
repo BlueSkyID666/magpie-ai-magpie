@@ -78,33 +78,16 @@ const jsonLd = JSON.stringify({
       tabindex="-1"
       aria-labelledby="page-title"
     >
-      <p
-        class="sr-only"
-        data-sr-status
-        id="sr-status"
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-      ></p>
-      <div
-        class="mx-auto max-w-[26rem] px-5 pt-[72px] pb-20 text-center"
-        data-empty-state
-        id="empty"
-        hidden
-      >
+      <p class="sr-only" data-sr-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="mx-auto max-w-[26rem] px-5 pt-[72px] pb-20 text-center" data-empty-state hidden>
         <p class="m-0 text-row text-ink-2">
           没有匹配「
-          <span
-            class="font-semibold text-ink [overflow-wrap:anywhere]"
-            data-empty-query
-            id="empty-q"
-          ></span>
+          <span class="font-semibold text-ink [overflow-wrap:anywhere]" data-empty-query></span>
           」的条目
         </p>
         <button
           class="mt-4 rounded-[7px] border border-field-line bg-surface px-3.5 py-1.5 text-note text-ink transition-[border-color,color,background-color] duration-150 hover:border-accent hover:text-accent hover:bg-hover active:scale-[0.94] active:duration-[60ms] no-tap-highlight focus-ring"
           data-empty-clear
-          id="empty-clear"
           type="button"
         >
           清空搜索

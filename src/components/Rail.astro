@@ -1,6 +1,6 @@
 ---
 const NAV_LINK = [
-  "grid grid-cols-[22px_1fr_auto] items-center gap-2 rounded-[7px]",
+  "relative grid grid-cols-[22px_1fr_auto] items-center gap-2 rounded-[7px]",
   "px-2.5 py-1.5 leading-5 no-underline text-ink-2 transition-colors duration-150",
   "hover:bg-hover hover:text-ink",
   "data-[active=true]:text-ink data-[active=true]:font-semibold data-[active=true]:bg-accent/9",
@@ -42,7 +42,6 @@ const { entries } = Astro.props;
         href={`#${entry.anchor}`}
         data-sec={entry.anchor}
         data-total={entry.count}
-        aria-label={`${entry.title}，${entry.count} 个条目`}
       >
         <span
           class="n font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
@@ -55,11 +54,11 @@ const { entries } = Astro.props;
         </span>
         <span
           class="c font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
-          aria-hidden="true"
           data-rail-count
         >
           {entry.count}
         </span>
+        <span class="sr-only"> 个条目</span>
       </a>
     ))}
   </nav>
