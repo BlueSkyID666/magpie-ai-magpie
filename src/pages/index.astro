@@ -6,13 +6,18 @@ import Rail from "../components/Rail.astro";
 import SectionCard from "../components/SectionCard.astro";
 import Footer from "../components/Footer.astro";
 import BackTop from "../components/BackTop.astro";
-import { loadProject } from "../../scripts/lib/io.mjs";
+import { loadSite } from "../lib/data.js";
+import { validateData } from "../../scripts/lib/schema.mjs";
 import { orderedSections } from "../../scripts/lib/order.mjs";
 import { siteUrl } from "../../scripts/lib/site.mjs";
 
-/* 数据单一来源不变：直接读 data/，校验仍由 validate.mjs 在构建前把关。
-   astro build/dev 一律从仓库根运行，cwd 即数据根；不依赖被打包改写的 import.meta.url。 */
-const project = await loadProject(process.cwd());
+/* 数据单一来源不变：Vite 在构建期静态解析 data/，不依赖 cwd 或文件系统。
+   校验与 validate.mjs 共用同一份纯函数，坏数据在渲染前就以可读错误失败。 */
+const project = loadSite();
+const report = validateData(project);
+if (report.errors.length > 0) {
+  throw new Error(`data/ 校验失败：\n${report.errors.map((error) => `  - ${error}`).join("\n")}`);
+}
 const entries = orderedSections({ index: project.index, sections: project.sections });
 const total = entries.reduce(
   (sum, section) => sum + (Array.isArray(section.items) ? section.items.length : 0),
@@ -36,7 +41,7 @@ const meta = project.meta;
   </a>
 
   <Header siteName={meta.title} count={total} />
-  <Masthead description={meta.description} />
+  <Masthead description={meta.description} count={total} updated={meta.updated} />
 
   <div
     data-list-wrap
@@ -104,8 +109,12 @@ const meta = project.meta;
 </Base>
 
 <script>
+  import { initTheme } from "../client/theme.js";
+
   /* 页面 island：主题轮换 + 搜索 + 滚动高亮（即原 app.js 整体，Asture 打成单个 bundle）。 */
   (() => {
+    initTheme();
+
     const $ = (selector: string, root: ParentNode = document): Element | null =>
       root.querySelector(selector);
     const $$ = (selector: string, root: ParentNode = document): Element[] => [
@@ -119,7 +128,6 @@ const meta = project.meta;
       else delete el.dataset[name];
     };
 
-    const root = document.documentElement;
     const hdr = $("#hdr") as HTMLElement | null;
     const input = $("#q") as HTMLInputElement | null;
     const searchBox = input ? input.parentElement : null;
@@ -141,58 +149,7 @@ const meta = project.meta;
 
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-    /* 主题轮换（四套：顺序即按钮次序；调色板在 theme.css） */
-    const toggle = document.getElementById("theme") as HTMLButtonElement | null;
-    const icons = [...document.querySelectorAll("[data-theme-icon]")] as SVGElement[];
-    const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
-    const mql = matchMedia("(prefers-color-scheme: dark)");
-    const KEY = "magpie-theme";
-    const THEMES = ["light", "paper", "dark", "midnight"];
-    const LABEL: Record<string, string> = {
-      light: "浅色",
-      paper: "纸色",
-      dark: "深色",
-      midnight: "夜色"
-    };
-    const META_COLOR: Record<string, string> = {
-      light: "#fbfbfc",
-      paper: "#f8f3e9",
-      dark: "#0a0a0c",
-      midnight: "#070c18"
-    };
-    const store = {
-      set(value: string) {
-        try {
-          localStorage.setItem(KEY, value);
-        } catch {
-          /* 隐私模式下只在本次会话生效 */
-        }
-      }
-    };
-    const currentTheme = () => root.dataset.theme || (mql.matches ? "dark" : "light");
-    const syncTheme = () => {
-      const theme = currentTheme();
-      toggle?.setAttribute("aria-label", `切换主题（当前：${LABEL[theme]}）`);
-      if (themeMeta) themeMeta.content = META_COLOR[theme];
-      for (const icon of icons) icon.classList.toggle("hidden", icon.dataset.themeIcon !== theme);
-    };
-    const applyTheme = () => {
-      root.classList.add("theme-swap");
-      syncTheme();
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => root.classList.remove("theme-swap"));
-      });
-    };
-    syncTheme();
-    toggle?.addEventListener("click", () => {
-      const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
-      root.dataset.theme = next;
-      applyTheme();
-      store.set(next);
-    });
-    mql.addEventListener("change", () => {
-      if (!root.dataset.theme) applyTheme();
-    });
+    /* 主题交互见 src/client/theme.js：initTheme() 已在 island 顶部启动。 */
 
     type Part = { el: HTMLElement; text: string; marked: boolean };
     type RowState = {

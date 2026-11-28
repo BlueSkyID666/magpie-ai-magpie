@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   findRootRelativeAssets,
   findStylesheetLinks,
+  injectCspHashes,
   inlineStylesheet,
   relativizeAssets
 } from "./lib/html-assets.js";
@@ -80,7 +81,17 @@ export default function sitePostprocess() {
         }
         pages.set(file404, html404);
 
-        /* 3) 写回（只写有变化的文件） */
+        /* 3) CSP 哈希：必须在所有内联改写之后，否则哈希与最终内容对不上 */
+        let hashedPages = 0;
+        for (const [file, html] of pages) {
+          const { html: next, injected } = injectCspHashes(html);
+          if (injected > 0) {
+            pages.set(file, next);
+            hashedPages += 1;
+          }
+        }
+
+        /* 4) 写回（只写有变化的文件） */
         for (const [file, html] of pages) {
           if (html !== (await readFile(file, "utf8"))) {
             await writeFile(file, html);
@@ -88,7 +99,7 @@ export default function sitePostprocess() {
         }
 
         logger.info(
-          `${name}: 相对化 ${rewritten} 处，404 内联 ${inlined.length} 个样式，回收 ${removed} 个 chunk`
+          `${name}: 相对化 ${rewritten} 处，404 内联 ${inlined.length} 个样式，回收 ${removed} 个 chunk，注入 CSP 哈希 ${hashedPages} 页`
         );
       }
     }

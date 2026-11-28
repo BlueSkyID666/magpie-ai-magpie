@@ -56,6 +56,16 @@ export function validateData({ meta, index, files, sections }) {
     if (meta.site !== undefined && (!isText(meta.site) || !normalizeUrl(meta.site))) {
       errors.push('data/meta.json 的 "site" 必须是可解析的 https 链接');
     }
+    if (meta.updated !== undefined) {
+      const date = new Date(`${meta.updated}T00:00:00Z`);
+      const valid =
+        isText(meta.updated) &&
+        typeof meta.updated === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) &&
+        !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === meta.updated;
+      if (!valid) errors.push('data/meta.json 的 "updated" 必须是真实存在的 YYYY-MM-DD 日期');
+    }
   }
 
   if (!isObject(index) || !Array.isArray(index.sections)) {

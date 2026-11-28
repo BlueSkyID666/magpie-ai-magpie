@@ -3,6 +3,8 @@
  * @module
  */
 
+import { createHash } from "node:crypto";
+
 const STYLESHEET_LINK = /<link\b[^>]*>/gi;
 const ROOT_RELATIVE_ASSET = /(?:href|src)="(\/\.\/[^"]*|\/_astro\/[^"]*)"/g;
 
@@ -60,4 +62,50 @@ export function inlineStylesheet(html, tag, css) {
     throw new Error("CSS 含 </style，无法安全内联");
   }
   return html.replace(tag, () => `<style>\n${css}</style>`);
+}
+
+/** 内联脚本 / 样式的 CSP 哈希。元标签 CSP 不支持 nonce 的可靠分发，哈希是静态站的正解。 */
+const CSP_TAG = /<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/;
+
+/**
+ * 把页面里的内联 <script> / <style> 的 sha256 注入 CSP。
+ * 必须在所有内联改写（例如 404 样式内联）完成之后调用。
+ * @param {string} html
+ * @returns {{ html: string, injected: number }}
+ */
+export function injectCspHashes(html) {
+  const tag = html.match(CSP_TAG)?.[0];
+  if (!tag) return { html, injected: 0 };
+  const content = tag.match(/content="([^"]*)"/);
+  if (!content) return { html, injected: 0 };
+
+  const inlineScripts = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1])
+    .filter((text) => text.trim() !== "");
+  const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(
+    (match) => match[1]
+  );
+
+  /** @param {string[]} texts */
+  const hashesOf = (texts) => [
+    ...new Set(
+      texts.map((text) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`)
+    )
+  ];
+
+  const scriptHashes = hashesOf(inlineScripts);
+  const styleHashes = hashesOf(inlineStyles);
+  let csp = content[1];
+  if (scriptHashes.length > 0) {
+    csp = csp.replace("script-src 'self'", `script-src 'self' ${scriptHashes.join(" ")}`);
+  }
+  if (styleHashes.length > 0) {
+    csp = csp.replace("style-src 'self'", `style-src 'self' ${styleHashes.join(" ")}`);
+  }
+
+  const nextTag = tag.replace(content[0], `content="${csp}"`);
+  return {
+    html: html.replace(tag, () => nextTag),
+    injected: scriptHashes.length + styleHashes.length
+  };
 }

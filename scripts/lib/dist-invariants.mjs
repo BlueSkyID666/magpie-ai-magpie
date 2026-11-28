@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import {
@@ -51,6 +52,8 @@ export async function checkDist(outDir) {
     for (const id of new Set(duplicates)) {
       errors.push(`${rel}: 重复 id "${id}"`);
     }
+
+    errors.push(...checkCspHashes(html, rel));
 
     if (rel === "index.html") {
       const size = Buffer.byteLength(html);
@@ -155,4 +158,38 @@ async function collectHtml(dir) {
     else if (entry.name.endsWith(".html")) files.push(full);
   }
   return files;
+}
+
+/**
+ * CSP 里的内联脚本/样式哈希必须与页面内容逐字节一致，否则浏览器会静默拦掉它们
+ * （主题引导不执行 = 首屏闪白 + 主题不跟随）。
+ * @param {string} html
+ * @param {string} rel
+ * @returns {string[]}
+ */
+function checkCspHashes(html, rel) {
+  const tag = html.match(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/)?.[0];
+  if (!tag) return [];
+  const content = tag.match(/content="([^"]*)"/)?.[1] ?? "";
+  const errors = [];
+
+  /** @param {string} text */
+  const hashOf = (text) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
+
+  const scripts = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((match) => match[1])
+    .filter((text) => text.trim() !== "");
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
+
+  for (const [kind, texts] of [
+    ["脚本", scripts],
+    ["样式", styles]
+  ]) {
+    for (const text of texts) {
+      if (!content.includes(hashOf(text))) {
+        errors.push(`${rel}: CSP 缺少内联${kind}的 sha256（会被浏览器拦掉）`);
+      }
+    }
+  }
+  return errors;
 }

@@ -1,5 +1,7 @@
 ---
 import Head from "../components/Head.astro";
+import { themeBootScript } from "../lib/theme-boot.js";
+import { PRODUCTION_CSP } from "../lib/csp.js";
 import "../styles/global.css";
 
 interface Props {
@@ -11,15 +13,11 @@ interface Props {
 
 const { title, description, canonical, siteName } = Astro.props;
 
-/**
- * 元标签 CSP 不支持 frame-ancestors / report-uri，GH Pages 也无法设响应头，
- * 因此点击劫持防护在本部署形态下无解。
- * dev 不注入：Vite HMR（connect-src）、样式热更新（style-src）、dev toolbar 的
- * iframe（frame-src）都会被它拦掉。
- */
-const csp = import.meta.env.PROD
-  ? "default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'"
-  : null;
+/* 首屏前确定主题：内联执行，避免深色偏好用户看到闪白。CSP 哈希由构建后处理注入。 */
+const boot = themeBootScript();
+
+/* dev 不注入：Vite HMR（connect-src）、样式热更新（style-src）、dev toolbar 的 iframe（frame-src）都会被拦掉。 */
+const csp = import.meta.env.PROD ? PRODUCTION_CSP : null;
 ---
 
 <html
@@ -34,8 +32,7 @@ const csp = import.meta.env.PROD
     csp={csp}
     iconHref="assets/favicon.svg"
   >
-    <!-- 首屏前确定主题，避免深色偏好用户看到闪白 -->
-    <script is:inline src="assets/theme.js"></script>
+    <script is:inline set:html={boot} />
   </Head>
   <body class="bg-bg font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]">
     <slot />

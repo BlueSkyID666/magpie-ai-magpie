@@ -2,48 +2,29 @@
 import "../styles/404.css";
 import Brand from "../components/Brand.astro";
 import Head from "../components/Head.astro";
+import { themeBootScript } from "../lib/theme-boot.js";
+import { PRODUCTION_CSP } from "../lib/csp.js";
+import meta from "../../data/meta.json";
+import { siteUrl } from "../../scripts/lib/site.mjs";
 
 /* 单文件零请求：favicon 内联为 data URI，在子路径与无 JS 环境下同样有效 */
+const boot = themeBootScript();
+const csp = import.meta.env.PROD ? PRODUCTION_CSP : null;
+/* GitHub Pages 会把 404 停在丢失的路径上，出口必须在构建期按部署路径算好——不依赖 JS 猜测 */
+const homeHref = new URL(siteUrl(meta)).pathname;
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230f1115'/%3E%3Cpath d='M10.2 21.2V11l5.8 5.8L21.8 11v10.2' fill='none' stroke='%23f4f4f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.4' cy='8.6' r='2' fill='%232dd4bf'/%3E%3C/svg%3E";
 ---
 
 <!doctype html>
 <html lang="zh-CN">
-  <Head title="页面不存在 · Magpie" noindex iconHref={favicon}>
-    <!-- 与主站 theme.js 相同：首帧前敲定主题，深色用户不闪白，手动选择的主题也不丢 -->
-    <script is:inline>
-      try {
-        var saved = localStorage.getItem("magpie-theme");
-        if (saved === "dark" || saved === "light" || saved === "paper" || saved === "midnight") {
-          document.documentElement.dataset.theme = saved;
-        }
-      } catch (error) {
-        /* 隐私模式或禁用存储：保持跟随系统 */
-      }
-      var dark =
-        document.documentElement.dataset.theme === "dark" ||
-        document.documentElement.dataset.theme === "midnight" ||
-        (!document.documentElement.dataset.theme &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches);
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) {
-        var theme = document.documentElement.dataset.theme;
-        if (!theme) {
-          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        }
-        meta.content = {
-          light: "#fbfbfc",
-          paper: "#f8f3e9",
-          dark: "#0a0a0c",
-          midnight: "#070c18"
-        }[theme];
-      }
-    </script>
+  <Head title="页面不存在 · Magpie" noindex iconHref={favicon} csp={csp}>
+    <!-- 与主站同一份引导脚本（由 src/lib/theme-boot.js 生成） -->
+    <script is:inline set:html={boot} />
   </Head>
   <body class="flex min-h-screen min-h-svh flex-col bg-bg p-[max(20px,env(safe-area-inset-top))] px-6 pb-[calc(40px+env(safe-area-inset-bottom))] font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]">
     <header class="flex-none">
-      <Brand href="/" name="Magpie" class="home" />
+      <Brand href={homeHref} name="Magpie" />
     </header>
 
     <main class="m-auto text-center">
@@ -57,8 +38,8 @@ const favicon =
         出错啦！您访问的页面找不到了。
       </p>
       <a
-        class="btn home mt-9 inline-flex min-h-11 items-center justify-center gap-2 rounded-card border border-field-line bg-surface px-6 text-row font-semibold text-ink no-underline transition-colors duration-150 hover:border-accent hover:bg-hover hover:text-accent active:scale-[0.97] active:duration-[60ms] touch-manipulation no-tap-highlight focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 forced:border-[ButtonBorder] landscape-short:mt-6 motion-safe:animate-rise"
-        href="/"
+        class="btn mt-9 inline-flex min-h-11 items-center justify-center gap-2 rounded-card border border-field-line bg-surface px-6 text-row font-semibold text-ink no-underline transition-colors duration-150 hover:border-accent hover:bg-hover hover:text-accent active:scale-[0.97] active:duration-[60ms] touch-manipulation no-tap-highlight focus-ring forced:border-[ButtonBorder] landscape-short:mt-6 motion-safe:animate-rise"
+        href={homeHref}
       >
         <svg
           class="size-[13px]"
@@ -77,15 +58,5 @@ const favicon =
         返回首页
       </a>
     </main>
-
-    <script is:inline>
-      /* GitHub Pages 项目站点会把 404 停在丢失的路径上，出口要修回站点根。 */
-      var isProjectPage = location.hostname.endsWith(".github.io");
-      var segment = location.pathname.split("/").filter(Boolean)[0];
-      var base = isProjectPage && segment ? "/" + segment + "/" : "/";
-      document.querySelectorAll(".home").forEach(function (link) {
-        link.href = base;
-      });
-    </script>
   </body>
 </html>

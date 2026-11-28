@@ -1,5 +1,6 @@
 ---
 import Brand from "./Brand.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
 
 interface Props {
   siteName: string;
@@ -27,70 +28,7 @@ const { siteName, count } = Astro.props;
       aria-hidden="true"
     ></span>
     <div class="ml-auto flex items-center gap-3 max-[640px]:[display:contents]">
-      <button
-        class="relative grid size-8 place-items-center rounded-btn border border-transparent bg-transparent text-ink-2 transition-colors duration-[120ms] ease-out-cjk hover:border-line hover:bg-hover hover:text-ink active:scale-[0.94] active:duration-[60ms] no-tap-highlight after:absolute after:-inset-1.5 after:rounded-2 focus-ring"
-        data-theme-toggle
-        id="theme"
-        type="button"
-        aria-label="切换主题"
-      >
-        <svg
-          class="size-[15px]"
-          data-theme-icon="light"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          aria-hidden="true"
-        >
-          <circle cx="8" cy="8" r="3.2" />
-          <path
-            d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M2.8 2.8l1.1 1.1M12.1 12.1l1.1 1.1M13.2 2.8l-1.1 1.1M3.9 12.1l-1.1 1.1"
-            stroke-linecap="round"
-          />
-        </svg>
-        <svg
-          class="size-[15px] hidden"
-          data-theme-icon="paper"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          aria-hidden="true"
-        >
-          <path d="M4 2.5h5l3 3v8H4z" stroke-linejoin="round" />
-          <path d="M9 2.5v3h3" stroke-linejoin="round" />
-        </svg>
-        <svg
-          class="size-[15px] hidden"
-          data-theme-icon="dark"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          aria-hidden="true"
-        >
-          <path
-            d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <svg
-          class="size-[15px] hidden"
-          data-theme-icon="midnight"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          aria-hidden="true"
-        >
-          <path
-            d="M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3M4.4 4.4l1.5 1.5M10.1 10.1l1.5 1.5M11.6 4.4l-1.5 1.5M5.9 10.1l-1.5 1.5"
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
+      <ThemeSwitch />
       <div
         data-search-box
         class="group flex h-8 w-[248px] items-center rounded-btn border border-field-line bg-surface transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent-soft min-[641px]:max-[1180px]:w-[min(248px,34vw)] max-[640px]:order-5 max-[640px]:w-full max-[640px]:basis-full forced:border-[ButtonBorder]"

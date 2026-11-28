@@ -1,15 +1,28 @@
 ---
 interface Props {
   description: string;
+  count: number;
+  updated?: string;
 }
 
-const { description } = Astro.props;
+const { description, count, updated } = Astro.props;
+
+const updatedLabel = updated
+  ? new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeZone: "UTC" }).format(
+      new Date(`${updated}T00:00:00Z`)
+    )
+  : null;
+
+/* 首屏的信任信号：条目数 + 最后更新，都来自数据而不是手写文案 */
+const eyebrow = ["人工策展", `${count} 条`, updatedLabel ? `更新于 ${updatedLabel}` : null]
+  .filter(Boolean)
+  .join(" · ");
 ---
 
 <section class="border-b border-line" id="top">
   <div class="page-wrap grid grid-cols-[minmax(0,1fr)_minmax(0,23rem)] [grid-template-areas:'eyebrow_lede'_'title_lede'] items-start gap-x-[72px] gap-y-5 pt-16 pb-12 max-[900px]:grid-cols-1 max-[900px]:[grid-template-areas:'eyebrow'_'title'_'lede'] max-[900px]:gap-y-3.5 max-[640px]:py-11 landscape-short:py-3.5 landscape-short:gap-2">
     <p class="inline-flex items-center gap-2 font-mono text-meta uppercase tracking-[0.12em] text-ink-2 before:size-[5px] before:rounded-full before:bg-accent before:shadow-[0_0_0_3px_var(--color-accent-soft)] landscape-short:hidden [grid-area:eyebrow]">
-      人工策展 · 每周更新
+      {eyebrow}
     </p>
     <h1
       class="m-0 max-w-[14em] text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.025em] [grid-area:title] landscape-short:text-[1.375rem] max-[420px]:[&_br]:hidden max-[360px]:text-[clamp(1.75rem,8.4vw,2.75rem)]"

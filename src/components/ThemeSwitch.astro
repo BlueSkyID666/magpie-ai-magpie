@@ -1,0 +1,86 @@
+---
+import { THEMES } from "../lib/theme.js";
+
+/**
+ * 主题控件：主按钮二态切换（浅 ↔ 深），下拉面板选四套主题或跟随系统。
+ * 面板开合交给原生 popover（popovertarget），不需要 JS 参与。
+ */
+---
+
+<div class="relative flex items-center">
+  <button
+    class="relative grid size-8 place-items-center rounded-btn border border-transparent bg-transparent text-ink-2 transition-colors duration-[120ms] ease-out-cjk hover:border-line hover:bg-hover hover:text-ink active:scale-[0.94] active:duration-[60ms] no-tap-highlight after:absolute after:-inset-1.5 after:rounded-lg focus-ring"
+    data-theme-toggle
+    type="button"
+    aria-label="切换主题"
+  >
+    <svg
+      class="size-[15px]"
+      data-theme-icon="light"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="3.2" />
+      <path
+        d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M2.8 2.8l1.1 1.1M12.1 12.1l1.1 1.1M13.2 2.8l-1.1 1.1M3.9 12.1l-1.1 1.1"
+        stroke-linecap="round"
+      />
+    </svg>
+    <svg
+      class="size-[15px] hidden"
+      data-theme-icon="dark"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      aria-hidden="true"
+    >
+      <path
+        d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+  <button
+    class="-ml-1.5 grid size-5 place-items-center rounded-sm text-ink-3 transition-colors duration-150 hover:text-ink focus-ring"
+    data-theme-menu
+    type="button"
+    popovertarget="theme-menu"
+    aria-label="选择主题"
+  >
+    <svg
+      class="size-[9px]"
+      viewBox="0 0 10 10"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      aria-hidden="true"
+    >
+      <path d="M2 3.8 5 6.8l3-3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+  <div
+    class="fixed inset-auto top-[calc(var(--spacing-hdr)+10px)] right-5 m-0 w-44 overflow-visible rounded-card border border-line bg-surface p-1 shadow-[0_10px_30px_rgb(0_0_0/0.14)]"
+    id="theme-menu"
+    popover
+    data-theme-menu-panel
+  >
+    <p class="px-2.5 pt-1 pb-1.5 font-mono text-meta tracking-[0.12em] text-ink-3 uppercase">
+      主题
+    </p>
+    {THEMES.map((theme) => (
+      <button
+        class="block w-full rounded-[6px] px-2.5 py-1.5 text-left text-note text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink data-[active=true]:bg-accent/9 data-[active=true]:text-ink focus-ring"
+        data-theme-option={theme.id ?? "auto"}
+        type="button"
+        aria-pressed="false"
+      >
+        {theme.label}
+      </button>
+    ))}
+  </div>
+</div>
