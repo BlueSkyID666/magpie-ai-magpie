@@ -18,6 +18,7 @@ const host = hostOf(item.url);
 const site = siteOf(item.url);
 const hint = host && host !== site ? `，${host}` : "";
 const hue = hueOf(item.name);
+const siteLabel = labelOf(item.url);
 ---
 
 <li class="row-item">
@@ -39,8 +40,8 @@ const hue = hueOf(item.name);
     <span data-row-desc class="row-desc">
       {item.description}
     </span>
-    <span data-row-site class="row-site">
-      {labelOf(item.url)}
+    <span data-row-site class="row-site" title={siteLabel}>
+      {siteLabel}
     </span>
     <svg
       data-row-arrow

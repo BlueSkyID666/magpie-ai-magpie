@@ -20,4 +20,36 @@
     --color-accent-soft: transparent;
     --shadow-card: none;
   }
+
+  /* 纸面按 612pt 排版，比 860px 的断点窄：条目行改回五列，
+     否则每条会摊成三行，165 条要印十几页。 */
+  .row-link {
+    grid-template-columns: 26px 9rem minmax(0, 1fr) 7.5rem 14px;
+    grid-template-areas: "mg name desc url arrow";
+    align-items: center;
+    gap: 12px;
+    min-height: 0;
+    padding-block: 5px;
+  }
+  .row-mark {
+    grid-area: mg;
+    align-self: center;
+  }
+  .row-name {
+    grid-area: name;
+    font-size: 9pt;
+  }
+  .row-desc {
+    grid-area: desc;
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: none;
+    font-size: 8pt;
+    line-height: 1.35;
+  }
+  .row-site {
+    grid-area: url;
+    font-size: 7pt;
+    text-align: right;
+  }
 }
