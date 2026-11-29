@@ -18,8 +18,23 @@ export function loadSite(): Project {
       .split("/")
       .pop()!
       .replace(/\.json$/, "");
+    /* 文件名即分类 id：内容里的 id 字段（若存在）必须与 glob 推导的一致，
+       错位会让锚点与链接指向错误分类，越早失败越好。 */
+    if (module.default.id !== undefined && module.default.id !== id) {
+      throw new Error(`${path}: 内容里的 id "${module.default.id}" 与文件名推导的 "${id}" 不一致`);
+    }
     sections.set(id, module.default);
     files.set(id, path);
+  }
+  /* index 与实际分类的对应关系在这里提早暴露：
+     引用不存在的 id 会让 orderedSections 静默丢分类，多余文件则说明清单没同步。 */
+  const missing = index.sections.filter((id) => !sections.has(id));
+  if (missing.length > 0) {
+    throw new Error(`data/sections.json 引用了不存在的分类：${missing.join("、")}`);
+  }
+  const orphan = [...sections.keys()].filter((id) => !index.sections.includes(id));
+  if (orphan.length > 0) {
+    throw new Error(`分类文件未被 data/sections.json 引用：${orphan.join("、")}`);
   }
   return { meta, index, sections, files };
 }

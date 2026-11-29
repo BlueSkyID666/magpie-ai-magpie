@@ -16,12 +16,20 @@ interface Props {
     intro?: string;
     items: Item[];
   };
+  /** 空节提示（链接前的半句）；「去仓库提一条」链接与句尾由模板固定 */
+  emptyNote?: string;
 }
 
-const { section, repoUrl } = Astro.props;
+const {
+  section,
+  repoUrl,
+  emptyNote = "这一节暂时空着，下个版本补上。发现好工具可以"
+} = Astro.props;
 
 const SEC = [
   "overflow-hidden rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
+  /* tabindex=-1 供 anchor-scroll 跳转后移交键盘焦点；程序化聚焦不显示焦点环 */
+  "focus-visible:outline-none",
   "[&:not(:first-of-type)]:mt-8 print:border-0"
 ].join(" ");
 const SEC_H = [
@@ -40,6 +48,7 @@ const SEC_D = [
 <section
   class={SEC}
   id={section.anchor}
+  tabindex="-1"
   data-sec={section.anchor}
   aria-labelledby={`${section.anchor}-title`}
 >
@@ -58,7 +67,7 @@ const SEC_D = [
   )}
   {section.items.length === 0 ? (
     <p class="m-0 px-5 pt-7 pb-8 text-note text-ink-3 max-[640px]:px-4">
-      这一节暂时空着，下个版本补上。发现好工具可以
+      {emptyNote}
       <a
         class="text-ink-2 underline decoration-line-2 underline-offset-2 hover:text-accent"
         href={repoUrl}

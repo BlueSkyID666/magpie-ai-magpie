@@ -25,15 +25,28 @@ export function setState(el: HTMLElement | null | undefined, name: string, on: b
   else delete el.dataset[name];
 }
 
-/** 把高频事件合并到每一帧执行。 */
-export function rafThrottle<A extends unknown[]>(fn: (...args: A) => void): (...args: A) => void {
-  let ticking = false;
-  return (...args: A) => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      fn(...args);
+/**
+ * 把高频事件合并到每一帧执行：一帧内的多次调用只执行一次，且以最后一次的实参为准。
+ * 返回值带 cancel()，用于取消还在排队、尚未执行的那次调用。
+ */
+export function rafThrottle<A extends unknown[]>(
+  fn: (...args: A) => void
+): ((...args: A) => void) & { cancel(): void } {
+  /* frame 同时当「排队中」标志用：rAF id 非 0，执行完置 0 */
+  let frame = 0;
+  let pending = [] as unknown as A;
+  const throttled = (...args: A): void => {
+    pending = args;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      fn(...pending);
     });
   };
+  throttled.cancel = (): void => {
+    if (!frame) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+  return throttled;
 }

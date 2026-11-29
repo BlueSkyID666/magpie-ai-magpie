@@ -13,6 +13,20 @@ function easeOutCubic(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
+/** 安全解码 hash 片段；畸形 % 序列（如手输 #%E5）返回 null 而非抛 URIError。 */
+function decodeHash(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** 跳转后把键盘焦点移交目标节：Tab 起点、读屏光标跟随视口，而非留在原链接。 */
+function moveFocusTo(target: HTMLElement): void {
+  target.focus({ preventScroll: true });
+}
+
 /** 初始化一次即可；重复调用会重复绑定，调用方注意。 */
 export function initAnchorScroll(): void {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,11 +43,12 @@ export function initAnchorScroll(): void {
 
   /* 后退/前进时 hash 变了但浏览器不会滚动（pushState 不触发原生跳转） */
   addEventListener("popstate", () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = decodeHash(location.hash.slice(1));
     const target = id ? document.getElementById(id) : null;
     if (!target) return;
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     scrollTo(0, Math.max(0, target.getBoundingClientRect().top + scrollY - pad));
+    moveFocusTo(target);
   });
 
   document.addEventListener("click", (event) => {
@@ -48,7 +63,8 @@ export function initAnchorScroll(): void {
     if (url.origin !== location.origin) return;
     if (url.pathname !== location.pathname || !url.hash || url.hash === "#main") return;
 
-    const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    const id = decodeHash(url.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
     if (!target) return;
 
     event.preventDefault();
@@ -57,6 +73,9 @@ export function initAnchorScroll(): void {
 
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const top = Math.max(0, target.getBoundingClientRect().top + scrollY - pad);
+
+    /* preventScroll 不干扰接下来的滚动动画；#main（skip link）在上方已提前 return，不受影响。 */
+    moveFocusTo(target);
 
     if (reduceMotion.matches) {
       scrollTo(0, top);

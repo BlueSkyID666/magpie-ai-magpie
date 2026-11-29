@@ -1,4 +1,6 @@
 ---
+import { THEMES } from "../lib/theme.ts";
+
 /**
  * 全站 <head> 的唯一出口。Base 与 404 共用，避免 meta 重复与漂移。
  *
@@ -34,6 +36,10 @@ const {
   ogImage,
   jsonLd
 } = Astro.props;
+
+/* theme-color 双标签：浅色兜底 + 系统深色偏好的媒体查询变体（无 JS 时也各自正确）。
+   色值从 lib/theme.ts 的调色板取，不在此处硬编码，避免与 metaColor 漂移。 */
+const themeColor = (id: string): string => THEMES.find((theme) => theme.id === id)!.metaColor;
 ---
 
 <head>
@@ -55,6 +61,9 @@ const {
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
       <meta property="og:locale" content="zh_CN" />
+      {/* twitter 卡片的标题/描述显式给出，别让抓取器自行猜测 */}
+      <meta name="twitter:title" content={title} />
+      {description && <meta name="twitter:description" content={description} />}
       {ogImage && (
         <>
           <meta property="og:image" content={ogImage} />
@@ -68,7 +77,8 @@ const {
       <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
     </>
   )}
-  <meta name="theme-color" content="#fbfbfc" />
+  <meta name="theme-color" content={themeColor("light")} />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content={themeColor("dark")} />
   <link rel="icon" href={iconHref} type="image/svg+xml" />
   {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   <slot />

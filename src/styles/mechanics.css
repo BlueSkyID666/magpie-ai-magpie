@@ -167,7 +167,9 @@ html {
   /* 五列统一垂直居中：两行描述时名字/站点不会贴第一行 */
   align-items: center;
   align-content: center;
-  gap: calc(var(--spacing) * 4);
+  /* 行内列间距：显式 token（tokens.css 的 --row-gap），
+     不再借 Tailwind 内置 --spacing 做乘法，避免其随版本/覆写静默牵动行布局 */
+  gap: var(--row-gap);
   min-height: 3.5rem;
   padding: 0.625rem 1.25rem;
   color: inherit;
@@ -215,7 +217,8 @@ html {
       "mg url arrow"
       "desc desc desc";
     align-items: start;
-    column-gap: calc(var(--spacing) * 3);
+    /* 原为 calc(var(--spacing) * 3)：同理断开对 Tailwind 内置 --spacing 的隐式耦合 */
+    column-gap: 0.75rem;
     row-gap: 2px;
     padding-block: 0.625rem;
   }
@@ -348,6 +351,32 @@ html {
   }
   .row-link .row-arrow {
     grid-area: arrow;
+  }
+}
+
+/* ==========================================================================
+   回到顶部（BackTop）：显隐两态与过渡必须成对维护，从 BackTop.astro 抽出。
+   data-show 由 backtop.ts 切换。级联安全：按钮只在主页使用，
+   而 mechanics.css 随 global.css 在主页加载（404 也加载，但没有该类名）。
+   ========================================================================== */
+@utility backtop-veil {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 0.375rem;
+  pointer-events: none;
+  transition:
+    opacity 200ms var(--ease-out-cjk),
+    translate 200ms var(--ease-out-cjk),
+    scale 120ms var(--ease-out-cjk),
+    visibility 200ms var(--ease-out-cjk),
+    color 200ms var(--ease-out-cjk),
+    border-color 200ms var(--ease-out-cjk);
+
+  &[data-show="true"] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    pointer-events: auto;
   }
 }
 

@@ -125,6 +125,8 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
   });
 
   let lastQuery: string | null = null;
+  /* 上一次过滤后的可见行数：给「结果集骤减」判定用，初始视作全部可见 */
+  let shownRowsBefore = rowState.length;
   let frame = 0;
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -260,8 +262,12 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
     }, 320);
 
     /* 从列表深处开始搜索时，文档骤缩会把滚动位置夹到末尾；
-       此时把视口拉回结果开头，而不是让用户看到页脚。 */
-    if (filtering) {
+       此时把视口拉回结果开头，而不是让用户看到页脚。
+       只在结果集骤减（可见行数不足过滤前的一半）时才触发：
+       逐字输入的常规增减不值得打断用户所在的位置，也避免每敲一个字都跳顶。 */
+    const collapsed = filtering && shownRows * 2 < shownRowsBefore;
+    shownRowsBefore = shownRows;
+    if (collapsed) {
       const main = document.getElementById("main");
       if (main) {
         const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 76;

@@ -9,7 +9,13 @@ interface Props {
 const { class: className = "size-[22px]" } = Astro.props;
 ---
 
-<svg class:list={["rounded-mark", className]} viewBox="0 0 32 32" aria-hidden="true">
+<svg
+  class:list={["rounded-mark", className]}
+  viewBox="0 0 32 32"
+  width="32"
+  height="32"
+  aria-hidden="true"
+>
   <rect
     class="forced:fill-[Canvas] forced:stroke-[CanvasText]"
     width="32"

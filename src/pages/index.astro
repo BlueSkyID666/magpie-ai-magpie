@@ -11,6 +11,9 @@ import { validateData } from "../../scripts/lib/schema.ts";
 import { orderedSections } from "../../scripts/lib/order.ts";
 import { siteUrl } from "../../scripts/lib/site.ts";
 
+/* 空态推荐分类数量：2 列网格放 3 行，再多会与「回到清单」按钮争夺首屏。 */
+const EMPTY_SUGGESTIONS = 6;
+
 /* 数据单一来源不变：Vite 在构建期静态解析 data/，不依赖 cwd 或文件系统。
    校验与 validate.ts 共用同一份纯函数，坏数据在渲染前就以可读错误失败。 */
 const project = loadSite();
@@ -123,7 +126,7 @@ const jsonLd = JSON.stringify({
           </div>
 
           <div class="mt-5 grid grid-cols-2 gap-1">
-            {entries.slice(0, 6).map((entry) => (
+            {entries.slice(0, EMPTY_SUGGESTIONS).map((entry) => (
               <button
                 class="group flex min-h-11 items-center justify-between gap-2 rounded-btn px-3 text-left text-note text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-accent active:bg-accent/9 focus-ring"
                 data-empty-suggest={entry.title}

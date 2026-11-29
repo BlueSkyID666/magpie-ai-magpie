@@ -44,6 +44,10 @@
     grid-area: mg;
     align-self: center;
   }
+  /* 打印字号用 pt（9/8/7），与屏幕端 tokens 的 rem 体系并行不混算：
+     pt 是打印介质的物理单位（1pt = 1/72 in，96dpi 下 1pt ≈ 1.33px），
+     由纸张决定、不随根字号缩放，折回 rem 反而失真。
+     9/8/7pt ≈ 12/10.7/9.3px，对应屏幕端 row/note/meta 三档。 */
   .row-name {
     grid-area: name;
     font-size: 9pt;

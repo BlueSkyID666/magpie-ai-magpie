@@ -4,6 +4,8 @@ import LogoMark from "./LogoMark.astro";
 /**
  * 品牌入口：站点标记 + 站名。`class` 由调用方补充布局/状态类，
  * `logoClass` 控制标记尺寸（类名必须是静态字符串，Tailwind 才能扫到）。
+ * `href` 必须由调用方传相对形式（如 "./"）：站点按子路径部署（GH Pages 项目页），
+ * 以 "/" 开头的路径会指回域名根而不是站点根。
  */
 interface Props {
   name: string;

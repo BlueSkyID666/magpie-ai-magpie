@@ -20,6 +20,7 @@ export interface ThemeModeEntry {
   label: string;
 }
 
+/* metaColor 与 src/styles/tokens.css 的 --color-bg（light/dark 各对应一档）：改色必改两处。 */
 export const THEMES: readonly Theme[] = [
   { id: "light", metaColor: "#fbfbfc" },
   { id: "dark", metaColor: "#0a0a0c" }

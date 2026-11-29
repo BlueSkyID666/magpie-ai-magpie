@@ -67,6 +67,9 @@ export function injectCspHashes(html: string): { html: string; injected: number 
   const content = tag.match(/content="([^"]*)"/);
   if (!content) return { html, injected: 0 };
 
+  /* 注意：这里按「无 src 的 script」提取，JSON-LD 数据块（type="application/ld+json"）
+     也会计入哈希——这是刻意行为：CSP 对所有无 src 的 script 一视同仁，单独过滤反而
+     会让数据块被拦。不要在这里实现过滤。 */
   const inlineScripts = [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)]
     .map((match) => match[1]!)
     .filter((text) => text.trim() !== "");
@@ -80,9 +83,11 @@ export function injectCspHashes(html: string): { html: string; injected: number 
     )
   ];
 
-  const scriptHashes = hashesOf(inlineScripts);
-  const styleHashes = hashesOf(inlineStyles);
   let csp = content[1]!;
+  /* 过滤已存在的哈希：重复注入（如对同一页面二次处理）必须是无操作，
+     否则 CSP 会逐次膨胀、产物字节不稳定。 */
+  const scriptHashes = hashesOf(inlineScripts).filter((hash) => !csp.includes(hash));
+  const styleHashes = hashesOf(inlineStyles).filter((hash) => !csp.includes(hash));
   /* 注入依赖策略里存在精确的 `<directive> 'self'`；缺了就直接失败，
      否则 replace 静默不生效，产物里脚本还会被拦掉。 */
   const inject = (directive: string, hashes: string[]): void => {
