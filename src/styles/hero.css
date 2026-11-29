@@ -21,7 +21,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* 20px 方格 + 上下各 10% 渐隐：与 Astro Themes 的 bg-grid 一致 */
+  /* 20px 方格 + 上下各 15% 渐隐：绝对像素与参考页的 10%/380px 接近 */
   background-image:
     linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
@@ -34,7 +34,7 @@
     #000 90%,
     transparent 100%
   );
-  mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 85%, transparent 100%);
 }
 
 @media print {
