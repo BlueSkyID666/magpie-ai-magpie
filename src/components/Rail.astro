@@ -48,10 +48,12 @@ const { entries } = Astro.props;
         <span
           class="c font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
           data-rail-count
+          aria-hidden="true"
         >
           {entry.count}
         </span>
-        <span class="sr-only"> 个条目</span>
+        <!-- 窄屏 .c 被 display:none，若不留一份 sr-only 计数，读屏只会念「个条目」 -->
+        <span class="sr-only"> {entry.count} 个条目</span>
       </a>
     ))}
   </nav>

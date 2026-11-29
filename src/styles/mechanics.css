@@ -7,6 +7,8 @@
 
 /* ------------------------------------------------------------------ 变体 */
 @custom-variant landscape-short (@media (max-height: 480px) and (orientation: landscape) and (pointer: coarse));
+/* 纯触屏：没有物理键盘，"/" 快捷键提示没有意义 */
+@custom-variant hoverless (@media (hover: none));
 @custom-variant no-transparency (@media (prefers-reduced-transparency: reduce));
 @custom-variant forced (@media (forced-colors: active));
 
