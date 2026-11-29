@@ -8,9 +8,9 @@ const NAV_LINK = [
   "active:bg-accent/9 active:text-ink",
   "data-[active=true]:text-ink data-[active=true]:font-semibold data-[active=true]:bg-accent/9",
   "data-[active=true]:[&_.n]:text-accent data-[active=true]:[&_.c]:text-accent",
-  "data-[empty=true]:opacity-40 data-[empty=true]:pointer-events-none",
+  "data-[empty=true]:hidden",
   "focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2",
-  "max-[1180px]:grid-cols-[auto_1fr] max-[1180px]:border max-[1180px]:border-line",
+  "max-[1180px]:grid-cols-[auto_1fr] max-[1180px]:border max-[1180px]:border-line-2",
   "max-[1180px]:bg-surface max-[1180px]:px-3 max-[1180px]:py-[11px] max-[1180px]:whitespace-nowrap",
   "max-[1180px]:snap-start max-[1180px]:data-[active=true]:border-accent",
   "max-[1180px]:[&_.c]:hidden max-[1180px]:focus-visible:-outline-offset-2"
@@ -34,7 +34,7 @@ const { entries } = Astro.props;
   data-rail
 >
   <nav
-    class="grid gap-px max-[1180px]:flex max-[1180px]:gap-1.5 max-[1180px]:overflow-x-auto max-[1180px]:pb-1 max-[1180px]:[scrollbar-width:none] max-[1180px]:[&::-webkit-scrollbar]:hidden max-[1180px]:snap-x max-[1180px]:snap-proximity max-[1180px]:overscroll-x-contain max-[1180px]:[scroll-padding-inline:20px_36px] max-[1180px]:data-[scrollable=true]:rail-mask-r max-[1180px]:data-[left=true]:rail-mask-l max-[1180px]:data-[left=true]:data-[scrollable=true]:rail-mask-lr"
+    class="grid gap-px min-[1181px]:-mx-2.5 max-[1180px]:flex max-[1180px]:gap-1.5 max-[1180px]:overflow-x-auto max-[1180px]:pb-1 max-[1180px]:[scrollbar-width:none] max-[1180px]:[&::-webkit-scrollbar]:hidden max-[1180px]:snap-x max-[1180px]:snap-proximity max-[1180px]:overscroll-x-contain max-[1180px]:[scroll-padding-inline:20px_36px] max-[1180px]:data-[scrollable=true]:rail-mask-r max-[1180px]:data-[left=true]:rail-mask-l max-[1180px]:data-[left=true]:data-[scrollable=true]:rail-mask-lr"
     aria-label="章节导航"
   >
     {entries.map((entry, index) => (

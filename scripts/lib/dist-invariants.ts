@@ -8,7 +8,8 @@ import {
 
 /** 条目行改为组件类后（2026-11-28）约 200 KB；上限留 10% 余量挡住回退。 */
 const INDEX_SIZE_BUDGET = 220 * 1024;
-const NOT_FOUND_SIZE_BUDGET = 20 * 1024;
+/* 404 增加了 8 个分类入口（纯静态、零请求）；21 KB 仍远小于一次网络往返的代价。 */
+const NOT_FOUND_SIZE_BUDGET = 22 * 1024;
 
 /** 产物契约的检查结果：errors 非空即构建失败，notes 只打印。 */
 export interface DistReport {

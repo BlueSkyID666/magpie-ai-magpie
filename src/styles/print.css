@@ -26,6 +26,10 @@
     --shadow-card: none;
   }
 
+  section[data-sec] {
+    break-inside: avoid-page;
+  }
+
   /* 纸面按 612pt 排版，比 860px 的断点窄：条目行改回五列，
      否则每条会摊成三行，165 条要印十几页。 */
   .row-link {

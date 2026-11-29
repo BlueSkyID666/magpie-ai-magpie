@@ -39,7 +39,11 @@
 /* 页面内容宽度：1180px，两侧各留 --page-gutter。4 个页面区块共用。 */
 @utility page-wrap {
   margin-inline: auto;
-  width: min(100% - var(--page-gutter) * 2, var(--spacing-wrap));
+  box-sizing: border-box;
+  width: min(100%, calc(var(--spacing-wrap) + var(--page-gutter) * 2));
+  /* 横屏刘海/圆角：安全区大于 20px 时以内缩为准 */
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
+    max(var(--page-gutter), env(safe-area-inset-right));
 }
 
 /* 换肤那一帧整体禁过渡：由 theme.ts 在 <html> 上加/删，规避任何补间闪烁 */
@@ -125,15 +129,23 @@ html:not(.js) [data-theme-toggle] {
    文档级机制：滚动行为、滚动条、iOS 字号膨胀、锚点补偿。
    这些不属于任何组件，不该以工具类的形式挂在 <html> 的 class 上。
    ========================================================================== */
+/* 添加到主屏（standalone）时，header 让出状态栏高度；JS 实测会把它计入 --spacing-hdr */
+@media (display-mode: standalone) {
+  [data-hdr] {
+    padding-block-start: env(safe-area-inset-top);
+  }
+}
+
 html {
-  scroll-behavior: smooth;
+  /* 章节跳转要瞬到；返回顶部在 backtop.ts 里单独用 smooth */
+  scroll-behavior: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-2) transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--spacing-hdr) + 20px);
   @media (width <= 1180px) {
-    scroll-padding-top: calc(var(--spacing-hdr) + 65px);
+    scroll-padding-top: calc(var(--spacing-hdr) + 73px);
   }
 }
 
@@ -332,6 +344,29 @@ html {
       "mg name arrow"
       "mg desc arrow"
       "mg url arrow";
+  }
+}
+
+/* 锚点到达：先亮 accent 边框 + 光环，再回落到普通边框，避免永久“选中态” */
+@keyframes target-in {
+  0% {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+  100% {
+    border-color: var(--color-line);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+section[data-sec]:target {
+  animation: target-in 1.6s var(--ease-out-cjk) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  section[data-sec]:target {
+    animation: none;
+    border-color: var(--color-line);
   }
 }
 

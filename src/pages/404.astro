@@ -5,6 +5,8 @@ import Head from "../components/Head.astro";
 import { themeBootScript } from "../lib/theme-boot.ts";
 import { PRODUCTION_CSP } from "../lib/csp.ts";
 import meta from "../../data/meta.json";
+import { loadSite } from "../lib/data.ts";
+import { orderedSections } from "../../scripts/lib/order.ts";
 import { siteUrl } from "../../scripts/lib/site.ts";
 
 /* 单文件零请求：favicon 内联为 data URI，在子路径与无 JS 环境下同样有效 */
@@ -12,6 +14,10 @@ const boot = themeBootScript();
 const csp = import.meta.env.PROD ? PRODUCTION_CSP : null;
 /* GitHub Pages 会把 404 停在丢失的路径上，出口必须在构建期按部署路径算好——不依赖 JS 猜测 */
 const homeHref = new URL(siteUrl(meta)).pathname;
+/* 分类入口：404 恰恰是“找不到东西”的时刻，给一条回去的路（纯静态，无脚本） */
+const project = loadSite();
+const categories = orderedSections({ index: project.index, sections: project.sections });
+
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230f1115'/%3E%3Cpath d='M10.2 21.2V11l5.8 5.8L21.8 11v10.2' fill='none' stroke='%23f4f4f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.4' cy='8.6' r='2' fill='%232dd4bf'/%3E%3C/svg%3E";
 ---
@@ -60,6 +66,20 @@ const favicon =
         </svg>
         回到清单
       </a>
+
+      <nav
+        class="mt-10 grid w-full max-w-[34rem] grid-cols-2 gap-x-6 gap-y-2 text-left"
+        aria-label="按分类浏览"
+      >
+        {categories.slice(0, 8).map((entry) => (
+          <a
+            class="truncate font-mono text-meta text-ink-2 no-underline hover:text-accent focus-ring"
+            href={`${homeHref}#${entry.anchor}`}
+          >
+            {entry.title}
+          </a>
+        ))}
+      </nav>
     </main>
   </body>
 </html>

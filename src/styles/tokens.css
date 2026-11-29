@@ -55,7 +55,7 @@
   /* 行网格五列；移动端在标记里用任意值重排 */
   /* 名称列固定 12rem：每行是独立网格，只有定宽才能让 165 行的描述列对齐。
      （minmax(8rem, 12rem) 在有 1fr 的网格里会直接涨到上限，写法与行为不符，故写实。） */
-  --row-cols: 26px 12rem minmax(0, 1fr) 12rem 14px;
+  --row-cols: 26px 12rem minmax(0, 1fr) 11.5rem 14px;
 
   /* 单字块（首字母色块）：--h 由 .mg-h0..7 注入（CSP 禁内联 style，只能走类名）；
      fg/bg/border 的 s/l 按主题调，保证 8 档色相都 ≥4.5:1。 */
