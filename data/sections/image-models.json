@@ -59,7 +59,7 @@
       "description": "阿里通义的开源图像模型，中文文字渲染与图像编辑见长。"
     },
     {
-      "name": "HunyuanImage",
+      "name": "腾讯 HunyuanImage",
       "url": "https://github.com/Tencent-Hunyuan/HunyuanImage-3.0",
       "description": "腾讯的开源图像生成模型，支持中英文提示词与高质量出图。"
     }

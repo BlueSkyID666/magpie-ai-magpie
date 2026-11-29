@@ -1,7 +1,7 @@
 {
   "id": "ai-search",
   "title": "AI 搜索",
-  "description": "面向 AI 应用的搜索与抓取 API，以及带引用的答案引擎。",
+  "description": "面向 AI 应用的搜索与抓取 API，以及带引用的答案引擎；MCP 型检索服务与付费 API 门槛在描述中注明。",
   "items": [
     {
       "name": "Perplexity",
@@ -41,7 +41,7 @@
     {
       "name": "Context7",
       "url": "https://context7.com/",
-      "description": "为编程助手提供最新文档与代码示例的检索服务。"
+      "description": "为编程助手提供最新文档与代码示例的检索服务，可经 MCP Server 接入。"
     }
   ]
 }

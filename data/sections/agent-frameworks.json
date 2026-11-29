@@ -1,7 +1,7 @@
 {
   "id": "agent-frameworks",
   "title": "Agent 开发框架",
-  "description": "构建、编排与部署 Agent 的库与运行时，从单 Agent 循环到多 Agent 工作流。",
+  "description": "构建、编排与部署 Agent 的库与运行时，从单 Agent 循环到多 Agent 工作流；个别检索/提示优化类边界条目在描述中注明收录口径。",
   "items": [
     {
       "name": "LangGraph",
@@ -51,7 +51,7 @@
     {
       "name": "LlamaIndex",
       "url": "https://github.com/run-llama/llama_index",
-      "description": "面向私有数据的 LLM 应用框架，擅长索引与检索。"
+      "description": "面向私有数据的 LLM 应用框架，按 Agent 能力（工具调用、记忆）收录；检索内核详见知识库分类。"
     },
     {
       "name": "Mastra",
@@ -61,7 +61,7 @@
     {
       "name": "DSPy",
       "url": "https://dspy.ai/",
-      "description": "用声明式程序优化提示与流程，适合可评测的 LLM 管线。"
+      "description": "用声明式程序优化提示与流程，按「可评测 Agent 管线」口径收录；提示词优化本身属学习方法。"
     }
   ]
 }

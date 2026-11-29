@@ -1,7 +1,7 @@
 {
   "id": "learning",
   "title": "学习资源",
-  "description": "系统学习大模型与 Agent 的课程、论文与通讯，偏长期价值而非工具。",
+  "description": "系统学习大模型与 Agent 的课程、论文、博客与通讯，偏长期价值而非工具。",
   "items": [
     {
       "name": "DeepLearning.AI",
@@ -24,9 +24,14 @@
       "description": "从零实现语言模型的系列课程，适合理解 LLM 原理。"
     },
     {
-      "name": "arXiv",
-      "url": "https://arxiv.org/",
-      "description": "预印本论文库，cs.CL 与 cs.AI 是追踪模型进展的主要来源。"
+      "name": "arXiv cs.CL",
+      "url": "https://arxiv.org/list/cs.CL/recent",
+      "description": "计算语言学子分类的预印本列表，是追踪模型与 Agent 进展的最快来源。"
+    },
+    {
+      "name": "simonwillison.net",
+      "url": "https://simonwillison.net/",
+      "description": "Simon Willison 的博客，LLM 应用与工具链的一手实践笔记，信噪比极高。"
     },
     {
       "name": "Latent Space",

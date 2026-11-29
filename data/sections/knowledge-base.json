@@ -35,8 +35,18 @@
     },
     {
       "name": "Qdrant",
-      "url": "https://qdrant.tech/",
+      "url": "https://github.com/qdrant/qdrant",
       "description": "开源向量数据库，支持过滤、混合检索与分布式部署。"
+    },
+    {
+      "name": "Milvus",
+      "url": "https://github.com/milvus-io/milvus",
+      "description": "云原生分布式向量数据库，适合十亿级向量检索。"
+    },
+    {
+      "name": "pgvector",
+      "url": "https://github.com/pgvector/pgvector",
+      "description": "Postgres 的向量检索扩展，复用现有数据库栈即可上手。"
     },
     {
       "name": "Unstructured",

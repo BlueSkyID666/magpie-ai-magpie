@@ -1,7 +1,7 @@
 {
   "id": "coding-agents",
   "title": "编程 Agent",
-  "description": "在终端或编辑器里自主执行开发任务的代理，覆盖开箱即用产品与可自托管方案。",
+  "description": "在终端或编辑器里自主执行开发任务的代理，覆盖开箱即用产品与可自托管方案；IDE 插件形态（如 Cline）按 Agent 能力归入此处，完整编辑器产品见 AI 编辑器分类。",
   "items": [
     {
       "name": "Claude Code",

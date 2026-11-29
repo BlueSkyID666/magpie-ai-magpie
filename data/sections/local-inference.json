@@ -29,6 +29,26 @@
       "description": "桌面端本地模型运行器，带图形界面与本地 API。"
     },
     {
+      "name": "llamafile",
+      "url": "https://github.com/Mozilla-Ocho/llamafile",
+      "description": "把模型与运行时打包成单个可执行文件，双击即可本地运行。"
+    },
+    {
+      "name": "Jan",
+      "url": "https://jan.ai/",
+      "description": "开源的桌面端本地 AI 客户端，兼容 OpenAI 接口与离线运行。"
+    },
+    {
+      "name": "KoboldCpp",
+      "url": "https://github.com/LostRuins/koboldcpp",
+      "description": "基于 llama.cpp 的单文件推理前端，面向写作与互动场景。"
+    },
+    {
+      "name": "ExLlamaV3",
+      "url": "https://github.com/turboderp-org/exllamav3",
+      "description": "面向消费级 GPU 的快速推理引擎，前代 ExLlamaV2 生态成熟。"
+    },
+    {
       "name": "MLX",
       "url": "https://github.com/ml-explore/mlx",
       "description": "Apple 为自家芯片设计的数组框架，支持本地训练与推理。"

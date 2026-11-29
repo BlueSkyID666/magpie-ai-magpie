@@ -1,7 +1,7 @@
 {
   "id": "3d-models",
   "title": "3D 与数字人",
-  "description": "从文本或图片生成 3D 资产，以及数字人视频；含开源权重方案。",
+  "description": "从文本或图片生成 3D 资产，以及数字人视频两类工具；3D 侧含开源权重方案。",
   "items": [
     {
       "name": "Meshy",

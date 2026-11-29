@@ -25,7 +25,7 @@
     },
     {
       "name": "Mistral",
-      "url": "https://docs.mistral.ai/",
+      "url": "https://docs.mistral.ai/models/",
       "description": "欧洲厂商，提供开源权重与商用模型，覆盖文本、代码与多模态。"
     },
     {
@@ -50,12 +50,12 @@
     },
     {
       "name": "MiniMax",
-      "url": "https://platform.minimaxi.com/",
+      "url": "https://platform.minimax.cn/docs/guides/models-intro",
       "description": "文本、语音与视频多模态模型，提供面向开发者的 API。"
     },
     {
       "name": "xAI Grok",
-      "url": "https://docs.x.ai/",
+      "url": "https://docs.x.ai/developers/models",
       "description": "强调实时信息与推理的模型家族，提供 API 与消费级产品。"
     },
     {

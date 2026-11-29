@@ -1,7 +1,7 @@
 {
   "id": "model-platforms",
   "title": "模型平台",
-  "description": "托管 API、推理服务与云平台，按接入方式收录。",
+  "description": "托管 API、推理服务与云平台，按接入方式收录；此处只收平台与网关，模型本身见大模型分类。",
   "items": [
     {
       "name": "OpenRouter",
@@ -91,7 +91,7 @@
     {
       "name": "ModelScope 魔搭",
       "url": "https://modelscope.cn/",
-      "description": "国内模型社区与托管平台，提供模型下载与在线推理。"
+      "description": "国内模型社区与托管平台，按在线推理平台属性归入此处；模型仓库浏览见模型目录分类。"
     }
   ]
 }
