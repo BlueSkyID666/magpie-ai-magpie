@@ -32,6 +32,9 @@
   --text-note: 0.8125rem;
   --text-note--line-height: 1.25rem;
   --text-row: 0.875rem;
+  /* 品牌字标：比正文大一档，和 22px 的 logo 视觉等重 */
+  --text-brand: 0.9375rem;
+  --text-brand--line-height: 1.25rem;
   --text-h2: 1rem;
   --text-h2--line-height: 1.75rem;
   --text-lead: 1rem;
