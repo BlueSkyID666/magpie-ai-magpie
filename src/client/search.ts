@@ -87,9 +87,6 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
   const sectionById = new Map<string, HTMLElement>(
     sections.map((sec) => [sec.dataset.sec ?? "", sec])
   );
-  const totalById = new Map<string, HTMLElement | null>(
-    sections.map((sec) => [sec.dataset.sec ?? "", sec.querySelector<HTMLElement>("[data-total]")])
-  );
 
   const titleById = new Map<string, { el: HTMLElement; text: string; marked: boolean }>();
   for (const [id, sec] of sectionById) {
@@ -214,11 +211,6 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
         if (!hide && tokens.length > 0 && matches(title.text.toLowerCase(), tokens)) {
           if (paintInto(title.el, title.text, tokens)) title.marked = true;
         }
-      }
-      const node = totalById.get(id);
-      if (node) {
-        const next = filtering ? String(count) : (node.getAttribute("data-total") ?? "");
-        if (node.textContent !== next) node.textContent = next;
       }
     }
 
