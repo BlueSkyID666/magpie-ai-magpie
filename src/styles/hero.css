@@ -1,37 +1,5 @@
 /* 首屏背景：只被主页的 global.css 引入，404 不加载 */
 
-/* header 与 hero 共用一套点阵；hero 用 --spacing-hdr 把网格相位接上 */
-.header-dots::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, var(--color-grid-dot) 1px, transparent 0);
-  background-size: 15px 15px;
-  transition: opacity 200ms var(--ease-out-cjk);
-}
-
-.header-dots[data-hdr][data-scrolled="true"]::before {
-  opacity: 0;
-}
-
-/* 滚动后顶栏改为页面底色（实色），点阵淡出 */
-.header-dots[data-hdr][data-scrolled="true"] {
-  background-color: var(--color-bg);
-  transition: background-color 200ms var(--ease-out-cjk);
-}
-
-/* 移动端筛选条与顶栏同时切到页面底色，避免两段不同的底 */
-@media (width <= 1180px) {
-  [data-rail] {
-    transition: background-color 200ms var(--ease-out-cjk);
-  }
-  :root[data-scrolled] [data-rail] {
-    background-color: var(--color-bg);
-  }
-}
-
 .hero-field {
   position: absolute;
   inset: 0;
