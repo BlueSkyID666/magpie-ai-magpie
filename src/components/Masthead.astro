@@ -20,7 +20,7 @@ const eyebrowUpdated = updatedLabel ? `更新于 ${updatedLabel}` : null;
 ---
 
 <section class="border-b border-line" aria-label="站点简介">
-  <div class="page-wrap grid grid-cols-[minmax(0,1fr)_minmax(0,23rem)] [grid-template-areas:'eyebrow_lede'_'title_lede'] items-start gap-x-[72px] gap-y-5 pt-16 pb-12 max-[900px]:grid-cols-1 max-[900px]:[grid-template-areas:'eyebrow'_'title'_'lede'] max-[900px]:gap-y-3.5 max-[640px]:py-11 landscape-short:py-3.5 landscape-short:gap-2">
+  <div class="page-wrap grid grid-cols-[minmax(0,1fr)_minmax(0,23rem)] [grid-template-areas:'eyebrow_lede'_'title_lede'] items-start gap-x-[72px] gap-y-5 pt-16 pb-12 max-[900px]:grid-cols-1 max-[900px]:[grid-template-areas:'eyebrow'_'title'_'lede'] max-[900px]:gap-y-3.5 max-[640px]:pt-7 max-[640px]:pb-8 landscape-short:py-3.5 landscape-short:gap-2">
     <p class="inline-flex items-center gap-2 font-mono text-meta uppercase tracking-[0.12em] text-ink-2 before:size-[5px] before:rounded-full before:bg-accent before:shadow-[0_0_0_3px_var(--color-accent-soft)] landscape-short:hidden [grid-area:eyebrow]">
       {eyebrowBase}
       {eyebrowUpdated && <span class="max-[340px]:hidden"> · {eyebrowUpdated}</span>}
@@ -31,7 +31,7 @@ const eyebrowUpdated = updatedLabel ? `更新于 ${updatedLabel}` : null;
     >
       {count} 个 AI 工具<span class="text-ink-3">，人工挑的。</span>
     </h1>
-    <p class="m-0 max-w-[30em] self-end text-lead leading-[1.7] text-ink-2 [text-wrap:pretty] [grid-area:lede] max-[900px]:self-start max-[900px]:mt-1 max-[900px]:max-w-[40em] landscape-short:hidden">
+    <p class="m-0 max-w-[30em] self-end text-lead leading-[1.7] text-ink-2 [text-wrap:pretty] [grid-area:lede] max-[900px]:self-start max-[900px]:mt-1 max-[900px]:max-w-[40em] max-[640px]:line-clamp-2 landscape-short:hidden">
       {description}
     </p>
   </div>

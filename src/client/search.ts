@@ -90,6 +90,12 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
     sections.map((sec) => [sec.dataset.sec ?? "", sec.querySelector<HTMLElement>("[data-total]")])
   );
 
+  const titleById = new Map<string, { el: HTMLElement; text: string; marked: boolean }>();
+  for (const [id, sec] of sectionById) {
+    const h2 = sec.querySelector<HTMLElement>("h2");
+    if (h2) titleById.set(id, { el: h2, text: h2.textContent ?? "", marked: false });
+  }
+
   const railLinks = $$<HTMLAnchorElement>("[data-rail] a");
   const railById = new Map<string, HTMLAnchorElement>(
     railLinks.map((link) => [link.dataset.sec ?? "", link])
@@ -124,23 +130,25 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
   let frame = 0;
   let announceTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const paint = (part: Part, tokens: string[]): boolean => {
-    const ranges = highlightRanges(part.text, tokens);
+  const paintInto = (el: HTMLElement, text: string, tokens: string[]): boolean => {
+    const ranges = highlightRanges(text, tokens);
     if (ranges.length === 0) return false;
     const frag = document.createDocumentFragment();
     let at = 0;
     for (const [start, end] of ranges) {
-      if (start > at) frag.append(part.text.slice(at, start));
+      if (start > at) frag.append(text.slice(at, start));
       const mark = document.createElement("mark");
       mark.className = "mark-hit";
-      mark.textContent = part.text.slice(start, end);
+      mark.textContent = text.slice(start, end);
       frag.append(mark);
       at = end;
     }
-    frag.append(part.text.slice(at));
-    part.el.replaceChildren(frag);
+    frag.append(text.slice(at));
+    el.replaceChildren(frag);
     return true;
   };
+
+  const paint = (part: Part, tokens: string[]): boolean => paintInto(part.el, part.text, tokens);
 
   const restore = (state: RowState): void => {
     if (!state.marked) return;
@@ -195,6 +203,17 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
       const hide = filtering && count === 0;
       if (sec.hidden !== hide) sec.hidden = hide;
       if (!hide) shownSections += 1;
+      /* 命中来自章节名（如搜「语音」出来 Suno）时，把标题也标出来，给结果一个可解释的高亮 */
+      const title = titleById.get(id);
+      if (title) {
+        if (title.marked) {
+          title.el.textContent = title.text;
+          title.marked = false;
+        }
+        if (!hide && tokens.length > 0 && matches(title.text.toLowerCase(), tokens)) {
+          if (paintInto(title.el, title.text, tokens)) title.marked = true;
+        }
+      }
       const node = totalById.get(id);
       if (node) {
         const next = filtering ? String(count) : (node.getAttribute("data-total") ?? "");
@@ -277,6 +296,17 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
   clear?.addEventListener("click", () => reset(true));
   /* 空态里的“清空搜索”按钮点完就消失了，焦点必须送回输入框 */
   emptyClear?.addEventListener("click", () => reset(true));
+
+  /* 空态里的分类建议：写进输入框，复用现有 input 监听 */
+  for (const button of $$<HTMLButtonElement>("[data-empty-suggest]")) {
+    button.addEventListener("click", () => {
+      input.value = button.dataset.emptySuggest ?? "";
+      lastQuery = null;
+      syncInputUI();
+      schedule();
+      input.focus({ preventScroll: true });
+    });
+  }
 
   const isEditable = (target: EventTarget | null): boolean =>
     target instanceof HTMLElement &&

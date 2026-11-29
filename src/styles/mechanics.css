@@ -168,8 +168,12 @@ html {
     background-color: var(--color-hover);
   }
   &:active {
-    background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
     transition-duration: 60ms;
+  }
+  &:active [data-row-arrow] {
+    color: var(--color-accent);
+    transform: translate(1px, -1px);
   }
   &:hover [data-row-arrow] {
     color: var(--color-accent);
@@ -195,13 +199,9 @@ html {
   }
   @media (width <= 860px) {
     grid-template-columns: 26px minmax(0, 1fr) 16px;
-    grid-template-areas:
-      "mg name arrow"
-      "mg url arrow"
-      "mg desc arrow";
     align-items: start;
     column-gap: calc(var(--spacing) * 3);
-    row-gap: calc(var(--spacing) * 0.5);
+    row-gap: 2px;
     padding-block: 0.75rem;
   }
   @media print {
@@ -305,6 +305,33 @@ html {
   }
   @media print {
     display: none;
+  }
+}
+
+/* 641–860（平板竖屏）：名称与站点同行、描述整行，行高从 90 降到 ~64 */
+@media (641px <= width <= 860px) {
+  .row-link {
+    grid-template-columns: 26px minmax(0, 12rem) minmax(0, 1fr) 14px;
+    grid-template-areas:
+      "mg name url arrow"
+      "mg desc desc desc";
+    align-items: center;
+  }
+  .row-link .row-mark {
+    align-self: center;
+  }
+  .row-link .row-site {
+    text-align: right;
+  }
+}
+
+/* ≤640：名称 → 描述 → 站点，站点作为脚注 */
+@media (width <= 640px) {
+  .row-link {
+    grid-template-areas:
+      "mg name arrow"
+      "mg desc arrow"
+      "mg url arrow";
   }
 }
 
