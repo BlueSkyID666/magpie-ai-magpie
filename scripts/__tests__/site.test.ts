@@ -79,7 +79,14 @@ test("站点列：多租户域名取 owner/repo，单段产品页退回域名", 
   assert.equal(labelOf("https://huggingface.co/learn"), "huggingface.co");
   assert.equal(labelOf("https://ollama.com/library"), "ollama.com");
   /* 超过 20 字符的 owner/repo 只留 repo，完整值在 fullSiteLabel 里 */
-  assert.equal(labelOf("https://github.com/deepseek-ai/deepseek-harness"), "deepseek-harness");
+  assert.equal(
+    labelOf("https://github.com/deepseek-ai/deepseek-harness"),
+    "deepsee…/deepseek-harness"
+  );
+  assert.equal(
+    labelOf("https://github.com/strands-agents/sdk-python"),
+    "strands-agents/sdk-python"
+  );
   assert.equal(
     fullSiteLabel("https://github.com/deepseek-ai/deepseek-harness"),
     "deepseek-ai/deepseek-harness"

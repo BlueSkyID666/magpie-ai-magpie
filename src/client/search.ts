@@ -241,8 +241,10 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
     onInfo(raw ? `匹配 ${shownRows} 个条目 · ${shownSections} 个章节` : "");
 
     if (mobileCount) {
-      mobileCount.hidden = !filtering;
-      mobileCount.textContent = filtering ? `${shownRows} 条结果 · ${shownSections} 个章节` : "";
+      /* 0 条结果交给空态卡片说，计数行不再重复报一次 */
+      const showCount = filtering && shownRows > 0;
+      mobileCount.hidden = !showCount;
+      mobileCount.textContent = showCount ? `${shownRows} 条结果 · ${shownSections} 个章节` : "";
     }
 
     if (empty) empty.hidden = !(filtering && shownRows === 0);

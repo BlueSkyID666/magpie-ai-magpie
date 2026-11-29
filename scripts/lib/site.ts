@@ -117,12 +117,14 @@ export function fullSiteLabel(url: string): string {
 }
 
 /**
- * 列表「站点」列：多租户域名取 owner/repo；超过 20 字符时只留 repo，
- * 因为列宽放不下时被截掉的恰好是识别度更高的 repo 名。
+ * 列表「站点」列：多租户域名统一成 owner/repo；181px 放得下 25 字符，
+ * 超长时压缩 owner（保留前几个字符 + 省略号），repo 名始终完整。
  */
 export function labelOf(url: string): string {
   const full = fullSiteLabel(url);
   const slash = full.indexOf("/");
-  if (slash === -1 || full.length <= 20) return full;
-  return full.slice(slash + 1);
+  if (slash === -1 || full.length <= 25) return full;
+  const repo = full.slice(slash + 1);
+  const keep = Math.max(4, 25 - repo.length - 2);
+  return `${full.slice(0, keep)}…/${repo}`;
 }
