@@ -34,11 +34,19 @@
   /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
   --color-head: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
 
-  /* 站点字阶：12 / 13 / 14 / 16。用自有键，不覆盖 Tailwind 的 text-sm / text-lg。 */
+  /* 字阶（字号 / 行高 / 用途）：
+     12 meta   计数、域名、kbd、徽章（行高 16）
+     13 note   次级正文、行描述、目录、live（行高 20）
+     14 row    行标题、按钮（行高 20）
+     15 brand  品牌字标（与 22px logo 配平，唯一例外，行高 20）
+     16 h2/lead 卡片标题、hero 简介（行高 28）
+     h1 由 clamp 控制（桌面 32–44 / 移动 23–32），行高 1.12 */
   --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
   --text-note: 0.8125rem;
   --text-note--line-height: 1.25rem;
   --text-row: 0.875rem;
+  --text-row--line-height: 1.25rem;
   /* 品牌字标：比正文大一档，和 22px 的 logo 视觉等重 */
   --text-brand: 0.9375rem;
   --text-brand--line-height: 1.25rem;

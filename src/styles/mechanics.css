@@ -250,6 +250,7 @@ html {
   overflow: hidden;
   font-family: var(--font-sans);
   font-size: var(--text-row);
+  line-height: var(--text-row--line-height, 1.25rem);
   font-weight: 500;
   letter-spacing: -0.008em;
   /* 单行截断：名称一律不换行，避免个别长名把行高撑乱 */
@@ -289,6 +290,7 @@ html {
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: var(--text-meta);
+  line-height: var(--text-meta--line-height, 1rem);
   color: var(--color-ink-3);
   text-align: right;
   text-overflow: ellipsis;
