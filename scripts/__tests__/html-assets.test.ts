@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   findRootRelativeAssets,
   findStylesheetLinks,
+  injectCspHashes,
   inlineStylesheet,
   relativizeAssets
 } from "../../src/integrations/lib/html-assets.ts";
@@ -51,6 +52,29 @@ test("内联样式只替换指定的那一个标签", () => {
 test("CSS 含 </style> 时拒绝内联（防标签逃逸）", () => {
   assert.throws(
     () => inlineStylesheet("<link>", "<link>", 'a::after{content:"</style>"}'),
+    /<\/style/
+  );
+});
+
+const CSP_META =
+  "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'self'; script-src 'self'\">";
+
+test("CSP 注入内联脚本与样式的 sha256", () => {
+  const { html, injected } = injectCspHashes(`${CSP_META}<style>a{}</style><script>x()</script>`);
+
+  assert.equal(injected, 2);
+  assert.match(html, /script-src 'self' 'sha256-[^']+'/);
+  assert.match(html, /style-src 'self' 'sha256-[^']+'/);
+});
+
+test("CSP 缺少目标指令时直接失败，不静默跳过", () => {
+  const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">';
+  assert.throws(() => injectCspHashes(`${csp}<script>x()</script>`), /无法注入/);
+});
+
+test("结束标签大小写不敏感，</STYLE> 同样拒绝", () => {
+  assert.throws(
+    () => inlineStylesheet("<link>", "<link>", 'a::after{content:"</STYLE>"}'),
     /<\/style/
   );
 });

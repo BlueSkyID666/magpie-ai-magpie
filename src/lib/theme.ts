@@ -11,10 +11,8 @@ export type ThemeMode = "system" | ThemeId;
 
 export interface Theme {
   id: ThemeId;
-  label: string;
   /** 浏览器 UI 颜色（theme-color） */
   metaColor: string;
-  dark: boolean;
 }
 
 export interface ThemeModeEntry {
@@ -23,8 +21,8 @@ export interface ThemeModeEntry {
 }
 
 export const THEMES: readonly Theme[] = [
-  { id: "light", label: "浅色", metaColor: "#fbfbfc", dark: false },
-  { id: "dark", label: "深色", metaColor: "#0a0a0c", dark: true }
+  { id: "light", metaColor: "#fbfbfc" },
+  { id: "dark", metaColor: "#0a0a0c" }
 ];
 
 /** 循环顺序：跟随系统 → 浅色 → 深色 → 跟随系统。 */

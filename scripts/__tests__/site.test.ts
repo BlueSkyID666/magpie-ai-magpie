@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { escapeHtml, hostOf, hueOf, initialOf, siteOf, siteUrl } from "../lib/site.ts";
+import { escapeHtml, hostOf, hueOf, initialOf, labelOf, siteOf, siteUrl } from "../lib/site.ts";
 
 /* 渲染已由 Astro 组件承担；纯工具函数仍是数据链的共享底座，保留单测。
    产物级断言依赖 `npm run site` 的产物：dist 不存在时跳过，避免单独跑 `npm test`
@@ -61,6 +61,14 @@ test("站点列去掉 www 与子域，保留两级后缀", () => {
   assert.equal(siteOf("https://registry.modelcontextprotocol.io/"), "modelcontextprotocol.io");
   assert.equal(siteOf("https://www.bbc.co.uk/news"), "bbc.co.uk");
   assert.equal(siteOf("不是链接"), "");
+});
+
+test("站点列：多租户域名取 owner/repo，单段产品页退回域名", () => {
+  assert.equal(labelOf("https://github.com/ai-magpie/magpie"), "ai-magpie/magpie");
+  assert.equal(labelOf("https://github.com/ai-magpie/magpie.git"), "ai-magpie/magpie");
+  assert.equal(labelOf("https://huggingface.co/spaces/foo/bar"), "foo/bar");
+  assert.equal(labelOf("https://huggingface.co/learn"), "huggingface.co");
+  assert.equal(labelOf("https://ollama.com/library"), "ollama.com");
 });
 
 test("产物：主页面结构与安全基线", { skip: skipWithoutDist }, async () => {

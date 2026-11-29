@@ -15,13 +15,19 @@ export function slugify(text: string): string {
     .replace(/\s+/g, "-");
 }
 
-/** 生成带去重后缀的 slugger：重复标题依次得到 `-1`、`-2`。 */
+/** 生成带去重后缀的 slugger：重复标题依次得到 `-1`、`-2`，后缀本身也查占用。 */
 export function createSlugger(): (text: string) => string {
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
   return (text) => {
     const base = slugify(text);
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
-    return count === 0 ? base : `${base}-${count}`;
+    let slug = base;
+    let suffix = 0;
+    /* 字面标题「工具-1」会与「工具」的第二个锚点撞车，必须连后缀一起查。 */
+    while (used.has(slug)) {
+      suffix += 1;
+      slug = `${base}-${suffix}`;
+    }
+    used.add(slug);
+    return slug;
   };
 }

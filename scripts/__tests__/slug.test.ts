@@ -20,3 +20,14 @@ test("重复标题依次追加序号", () => {
   assert.equal(slug("工具"), "工具-1");
   assert.equal(slug("工具"), "工具-2");
 });
+
+test("后缀与字面标题撞车时继续顺延", () => {
+  const slug = createSlugger();
+  assert.equal(slug("工具"), "工具");
+  assert.equal(slug("工具-1"), "工具-1");
+  assert.equal(slug("工具"), "工具-2");
+});
+
+test("全角字符先做 NFKC 归一", () => {
+  assert.equal(slugify("ＡＢＣ　工具"), "abc-工具");
+});

@@ -96,7 +96,8 @@ const TENANT_PREFIX = new Set(["spaces", "datasets", "models", "collections"]);
 
 /**
  * 列表「站点」列：多租户域名取路径前两段（去掉 spaces/datasets 这类前缀），
- * 其余仍显示可注册域名。
+ * 其余仍显示可注册域名。只有一段路径的产品页（如 huggingface.co/learn）
+ * 退回域名本身，避免只显示一个「learn」这样无信息量的词。
  */
 export function labelOf(url: string): string {
   const host = hostOf(url);
@@ -108,7 +109,7 @@ export function labelOf(url: string): string {
       .filter(Boolean)
       .filter((part) => !TENANT_PREFIX.has(part));
     if (parts.length >= 2) return `${parts[0]}/${parts[1]!.replace(/\.git$/, "")}`;
-    return parts[0] ?? site;
+    return site;
   } catch {
     return site;
   }

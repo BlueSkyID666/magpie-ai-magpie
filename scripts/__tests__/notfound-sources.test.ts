@@ -36,3 +36,13 @@ test("404 引用的组件都登记在 404.css 的 @source 里", async () => {
     );
   }
 });
+
+test("404.css 的扫描清单包含页面自身，且不是空清单", async () => {
+  const css = await readFile(resolve(root, "src/styles/404.css"), "utf8");
+  const sources = [...css.matchAll(/@source\s+"([^"]+)"/g)].map((match) =>
+    resolve(root, "src/styles", match[1]!)
+  );
+
+  assert.ok(sources.includes(resolve(root, "src/pages/404.astro")));
+  assert.ok(sources.length > 1);
+});

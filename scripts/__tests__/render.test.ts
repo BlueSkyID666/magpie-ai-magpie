@@ -75,3 +75,21 @@ test("intro 渲染在描述之后、条目之前", () => {
   assert.ok(md.indexOf("本节说明。") < md.indexOf("补充说明。"));
   assert.ok(md.indexOf("补充说明。") < md.indexOf("- [A"));
 });
+
+test("目录里带方括号的标题按字面转义", () => {
+  const md = renderReadme({
+    ...project,
+    sections: new Map([["tools", { ...section, title: "工具 [beta]" }]])
+  });
+
+  assert.ok(md.includes("- [工具 \\[beta\\]](#工具-beta)"));
+});
+
+test("非字符串 intro 直接忽略，不写进正文", () => {
+  const md = renderReadme({
+    ...project,
+    sections: new Map([["tools", { ...section, intro: 42 as unknown as string }]])
+  });
+
+  assert.ok(!md.includes("42"));
+});

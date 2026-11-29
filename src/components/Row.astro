@@ -30,7 +30,7 @@ const hue = hueOf(item.name);
     data-search={`${item.name} ${item.description} ${host} ${sectionTitle}`.toLowerCase()}
     title={item.name}
   >
-    <span data-row-mark class={`row-mark mg-h${hue}`} aria-hidden="true">
+    <span class={`row-mark mg-h${hue}`} aria-hidden="true">
       {initialOf(item.name)}
     </span>
     <span data-row-name class="row-name">

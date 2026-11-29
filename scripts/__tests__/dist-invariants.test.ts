@@ -102,3 +102,13 @@ test("404 引用外链样式会失败", async () => {
   assert.ok(errors.some((e) => e.includes("外链样式")));
   await rm(dir, { recursive: true, force: true });
 });
+
+test("404 内联样式引用外部资源会失败", async () => {
+  const files = validFiles();
+  files["404.html"] =
+    '<!doctype html><html><head><meta name="robots" content="noindex"><style>body{background:url(./x.png)}</style></head><body>404</body></html>';
+  const dir = await fixture(files);
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("外部资源")));
+  await rm(dir, { recursive: true, force: true });
+});

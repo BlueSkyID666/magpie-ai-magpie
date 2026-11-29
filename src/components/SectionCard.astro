@@ -1,7 +1,6 @@
 ---
 import Row from "./Row.astro";
-
-const pad2 = (value: number) => String(value).padStart(2, "0");
+import { pad2 } from "../lib/format.ts";
 
 interface Item {
   name: string;
@@ -24,9 +23,9 @@ interface Props {
 const { section, index, repoUrl } = Astro.props;
 
 const SEC = [
-  "sec overflow-hidden rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
+  "overflow-hidden rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
   "target:border-accent/45 motion-safe:target:animate-pulse-ring",
-  "[&:not(:first-of-type)]:mt-8 print:border-0 print:break-inside-auto"
+  "[&:not(:first-of-type)]:mt-8 print:border-0"
 ].join(" ");
 const SEC_H = [
   "flex items-baseline gap-x-4 border-b border-line bg-head px-5 pt-[15px] pb-3.5",
@@ -35,7 +34,7 @@ const SEC_H = [
   "max-[640px]:px-4 max-[640px]:pt-3.5 max-[640px]:pb-[13px]"
 ].join(" ");
 const SEC_D = [
-  "ml-auto min-w-0 basis-auto text-left text-note leading-[1.6] text-ink-2",
+  "ml-auto min-w-0 basis-auto text-note leading-[1.6] text-ink-2",
   "[text-wrap:pretty] [text-spacing-trim:space-first]",
   "max-[860px]:basis-full max-[860px]:ml-0 max-[860px]:text-left max-[640px]:text-[12.5px]"
 ].join(" ");
@@ -67,7 +66,7 @@ const SEC_D = [
     </div>
     <p class={SEC_D}>{section.description}</p>
   </header>
-  {section.intro && (
+  {typeof section.intro === "string" && section.intro.trim() !== "" && (
     <p class="m-0 border-b border-line px-5 py-2.5 text-note leading-[1.6] text-ink-2 [text-wrap:pretty] max-[640px]:px-4">
       {section.intro}
     </p>

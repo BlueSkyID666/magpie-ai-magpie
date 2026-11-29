@@ -16,7 +16,10 @@ function escapeUrl(url: string): string {
 
 function renderSection(section: Section): string {
   const lines = [`## ${section.title}`, "", section.description];
-  if (section.intro) lines.push("", section.intro);
+  /* intro 可能来自脏数据：校验只警告不中止，这里同步忽略，避免把非字符串渲染进正文。 */
+  if (typeof section.intro === "string" && section.intro.trim() !== "") {
+    lines.push("", section.intro);
+  }
   lines.push("");
 
   if (!Array.isArray(section.items) || section.items.length === 0) {
@@ -48,7 +51,7 @@ export function renderReadme({ meta, index, sections }: RenderInput): string {
   if (entries.length === 0) {
     toc.push("_暂无章节。_");
   } else {
-    for (const entry of entries) toc.push(`- [${entry.title}](#${entry.anchor})`);
+    for (const entry of entries) toc.push(`- [${escapeText(entry.title)}](#${entry.anchor})`);
   }
   blocks.push(toc.join("\n"));
 

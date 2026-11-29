@@ -1,4 +1,4 @@
-import { STORAGE_KEY, nextMode, themeById, type ThemeMode } from "../lib/theme.ts";
+import { MODES, STORAGE_KEY, nextMode, themeById, type ThemeMode } from "../lib/theme.ts";
 
 function writeStored(value: string | null): void {
   try {
@@ -24,8 +24,9 @@ export function initTheme(): void {
   const mode = (): string => chosen() ?? "system";
   const effective = (): string => chosen() ?? (mql.matches ? "dark" : "light");
 
+  /* 档位文案只在 MODES 维护一份，按钮 aria-label 从这里取，避免两处漂移。 */
   const labelOf = (id: string): string =>
-    id === "system" ? "跟随系统" : id === "dark" ? "深色" : "浅色";
+    MODES.find((entry) => entry.id === id)?.label ?? "跟随系统";
 
   const sync = (): void => {
     const theme = themeById(effective());

@@ -187,29 +187,33 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
     }
 
     let shownSections = 0;
+    const filtering = raw !== "";
     for (const [id, sec] of sectionById) {
       const count = counts.get(id) ?? 0;
-      if (sec.hidden !== (count === 0)) sec.hidden = count === 0;
-      if (count > 0) shownSections += 1;
+      /* 只有搜索时才隐藏不匹配的章节：空章节在未搜索时要留着，
+         否则 SectionCard 里「这一节暂时空着」的提示永远不会出现。 */
+      const hide = filtering && count === 0;
+      if (sec.hidden !== hide) sec.hidden = hide;
+      if (!hide) shownSections += 1;
       const node = totalById.get(id);
       if (node) {
-        const next = raw ? String(count) : (node.getAttribute("data-total") ?? "");
+        const next = filtering ? String(count) : (node.getAttribute("data-total") ?? "");
         if (node.textContent !== next) node.textContent = next;
       }
     }
 
     for (const [id, link] of railById) {
       const count = counts.get(id) ?? 0;
-      setState(link, "empty", count === 0);
+      setState(link, "empty", filtering && count === 0);
       const badge = railCount.get(link);
-      if (badge) badge.textContent = raw ? String(count) : (badge.dataset.all ?? "");
+      if (badge) badge.textContent = filtering ? String(count) : (badge.dataset.all ?? "");
     }
 
     onInfo(raw ? `匹配 ${shownRows} 个条目 · ${shownSections} 个章节` : "");
 
-    if (empty) empty.hidden = shownRows !== 0;
-    setState(wrap, "empty", shownSections === 0);
-    if (shownRows === 0 && emptyQuery && emptyQuery.textContent !== raw) {
+    if (empty) empty.hidden = !(filtering && shownRows === 0);
+    setState(wrap, "empty", filtering && shownSections === 0);
+    if (filtering && shownRows === 0 && emptyQuery && emptyQuery.textContent !== raw) {
       emptyQuery.textContent = raw;
     }
 

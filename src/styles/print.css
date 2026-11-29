@@ -4,8 +4,9 @@
    ========================================================================== */
 
 @media print {
-  :root,
-  :root[data-theme="dark"] {
+  /* 重复 :root 提升特异性：tokens 的深色兜底是 :root:not([data-theme])（0,2,0），
+     只写 :root 会被它压过，打印仍出深色字。 */
+  :root:root:root {
     color-scheme: light;
     --color-bg: #fff;
     --color-surface: #fff;

@@ -1,4 +1,6 @@
 ---
+import { pad2 } from "../lib/format.ts";
+
 const NAV_LINK = [
   "relative grid grid-cols-[22px_1fr_auto] items-center gap-2 rounded-[7px]",
   "px-2.5 py-1.5 leading-5 no-underline text-ink-2 transition-colors duration-150",
@@ -12,8 +14,6 @@ const NAV_LINK = [
   "max-[1180px]:snap-start max-[1180px]:data-[active=true]:border-accent",
   "max-[1180px]:[&_.c]:hidden max-[1180px]:focus-visible:-outline-offset-2"
 ].join(" ");
-
-const pad2 = (value: number) => String(value).padStart(2, "0");
 
 interface NavEntry {
   anchor: string;
@@ -37,21 +37,14 @@ const { entries } = Astro.props;
     aria-label="章节导航"
   >
     {entries.map((entry, index) => (
-      <a
-        class={NAV_LINK}
-        href={`#${entry.anchor}`}
-        data-sec={entry.anchor}
-        data-total={entry.count}
-      >
+      <a class={NAV_LINK} href={`#${entry.anchor}`} data-sec={entry.anchor}>
         <span
           class="n font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
           aria-hidden="true"
         >
           {pad2(index + 1)}
         </span>
-        <span class="t" data-rail-title>
-          {entry.title}
-        </span>
+        <span>{entry.title}</span>
         <span
           class="c font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
           data-rail-count

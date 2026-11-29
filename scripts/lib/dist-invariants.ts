@@ -89,9 +89,15 @@ async function checkNotFound(outDir: string, notes: string[]): Promise<string[]>
   if (styleCount !== 1) errors.push(`404.html: 期望恰好 1 个内联 <style>，实际 ${styleCount}`);
   if (findStylesheetLinks(html).length > 0) errors.push("404.html: 仍有外链样式表");
 
-  const style = html.match(/<style>([\s\S]*?)<\/style>/);
-  if (style && /url\(\s*['"]?\.?\/\.\//.test(style[1]!)) {
-    errors.push("404.html: 内联样式里仍有根相对 url()");
+  const style = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/);
+  if (style) {
+    // 404 会停在任意丢失路径上：任何非 data:/# 的 url() 都会 404（相对路径也不例外）。
+    const refs = [...style[1]!.matchAll(/url\(\s*(['"]?)([^'")]*)\1\s*\)/g)]
+      .map((match) => match[2]!.trim())
+      .filter((ref) => ref !== "" && !ref.startsWith("data:") && !ref.startsWith("#"));
+    if (refs.length > 0) {
+      errors.push(`404.html: 内联样式仍引用外部资源 ${refs.slice(0, 3).join("、")}`);
+    }
   }
   if (!/noindex/i.test(html)) errors.push("404.html: 缺少 noindex");
 

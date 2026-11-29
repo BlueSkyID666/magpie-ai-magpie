@@ -28,6 +28,11 @@ test("三种模式：跟随系统 / 浅色 / 深色", () => {
   );
 });
 
+test("已知主题按 id 取回", () => {
+  assert.equal(themeById("light").id, "light");
+  assert.equal(themeById("dark").id, "dark");
+});
+
 test("未知主题（含已下线的纸色/夜色）回退到浅色", () => {
   assert.equal(themeById("nope").id, "light");
   assert.equal(themeById("paper").id, "light");

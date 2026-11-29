@@ -42,12 +42,13 @@ export function findStylesheetLinks(html: string): Array<{ tag: string; href: st
 }
 
 /**
- * 把某个 link 标签替换成内联 style。CSS 里出现 `</style>` 会提前闭合标签，
- * 这种输入必须直接失败而不是悄悄产出坏 HTML。
+ * 把某个 link 标签替换成内联 style。CSS 里出现 `</style>` 会提前闭合标签
+ * （HTML 对结束标签大小写不敏感，`</STYLE>` 同样致命），这种输入必须直接失败
+ * 而不是悄悄产出坏 HTML。
  * @param tag 完整的 link 标签
  */
 export function inlineStylesheet(html: string, tag: string, css: string): string {
-  if (css.includes("</style")) {
+  if (/<\/style/i.test(css)) {
     throw new Error("CSS 含 </style，无法安全内联");
   }
   return html.replace(tag, () => `<style>\n${css}</style>`);
@@ -82,12 +83,18 @@ export function injectCspHashes(html: string): { html: string; injected: number 
   const scriptHashes = hashesOf(inlineScripts);
   const styleHashes = hashesOf(inlineStyles);
   let csp = content[1]!;
-  if (scriptHashes.length > 0) {
-    csp = csp.replace("script-src 'self'", `script-src 'self' ${scriptHashes.join(" ")}`);
-  }
-  if (styleHashes.length > 0) {
-    csp = csp.replace("style-src 'self'", `style-src 'self' ${styleHashes.join(" ")}`);
-  }
+  /* 注入依赖策略里存在精确的 `<directive> 'self'`；缺了就直接失败，
+     否则 replace 静默不生效，产物里脚本还会被拦掉。 */
+  const inject = (directive: string, hashes: string[]): void => {
+    if (hashes.length === 0) return;
+    const marker = `${directive} 'self'`;
+    if (!csp.includes(marker)) {
+      throw new Error(`CSP 缺少 ${marker}，无法注入内联哈希`);
+    }
+    csp = csp.replace(marker, `${marker} ${hashes.join(" ")}`);
+  };
+  inject("script-src", scriptHashes);
+  inject("style-src", styleHashes);
 
   const nextTag = tag.replace(content[0], `content="${csp}"`);
   return {

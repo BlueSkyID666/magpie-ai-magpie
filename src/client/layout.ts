@@ -1,7 +1,7 @@
 import { $ } from "./dom.ts";
 
 /**
- * 头部高度是全局布局常量：scroll-padding、rail 粘性位置、主题面板定位都依赖它。
+ * 头部高度是全局布局常量：scroll-padding、rail 粘性位置、锚点补偿都依赖它。
  * 不写死像素，实测后写回 --spacing-hdr；改字体、改站名、换语言都不会错位。
  * （CSSOM 赋值不受 style-src 内联样式限制。）
  */

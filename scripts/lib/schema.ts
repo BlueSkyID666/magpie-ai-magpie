@@ -19,6 +19,7 @@ const META_FIELDS: readonly string[] = [
 ];
 const SECTION_FIELDS: readonly string[] = ["id", "title", "description", "intro", "items"];
 const ITEM_FIELDS: readonly string[] = ["name", "url", "description"];
+const META_ALLOWED = new Set<string>([...META_FIELDS, "site", "updated", "seoDescription"]);
 const MAX_ITEM_NAME = 60;
 const MAX_ITEM_DESCRIPTION = 160;
 
@@ -73,6 +74,11 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
       const updated = meta.updated;
       const valid = isText(updated) && /^\d{4}-\d{2}-\d{2}$/.test(updated) && isRealDate(updated);
       if (!valid) errors.push('data/meta.json 的 "updated" 必须是真实存在的 YYYY-MM-DD 日期');
+    }
+    for (const key of Object.keys(meta)) {
+      if (!META_ALLOWED.has(key)) {
+        warnings.push(`data/meta.json 含未被识别的字段 "${key}"，将被忽略`);
+      }
     }
   }
 

@@ -45,3 +45,11 @@ test("已知受限域名匹配含子域名", () => {
   assert.equal(isKnownRestricted("https://notopenai.com", hosts), false);
   assert.equal(isKnownRestricted("not a url", hosts), false);
 });
+
+test("index / items 形状异常时安全跳过", () => {
+  assert.deepEqual(collectUrls({ index: {}, sections: new Map() }), []);
+  assert.deepEqual(
+    collectUrls({ index: { sections: ["a"] }, sections: new Map([["a", { items: "x" }]]) }),
+    []
+  );
+});

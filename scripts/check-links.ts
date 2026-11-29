@@ -123,8 +123,10 @@ async function worker(): Promise<void> {
 await Promise.all(Array.from({ length: Math.min(CONCURRENCY, urls.length) }, worker));
 
 for (const result of results) {
-  // 已知受限只对「受限/不可达」生效；若已知域名变成 404，仍然按失效处理。
-  result.known = result.kind !== "broken" && isKnownRestricted(result.url, knownHosts.keys());
+  // 已知受限只对「受限/不可达」生效：可访问就按 ok 计，404/410 仍按失效处理。
+  result.known =
+    (result.kind === "blocked" || result.kind === "error") &&
+    isKnownRestricted(result.url, knownHosts.keys());
 }
 
 const labels: Record<Exclude<LinkKind, "ok">, string> = {

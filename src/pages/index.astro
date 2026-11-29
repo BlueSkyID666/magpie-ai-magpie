@@ -26,6 +26,13 @@ const total = entries.reduce(
 const canonical = siteUrl(project.meta);
 const meta = project.meta;
 const seoDescription = meta.seoDescription ?? meta.description;
+const repoUrl = `https://github.com/${meta.repo}`;
+/* 打印稿上的日期用和首屏一致的中文格式，而不是数据里的 ISO 字符串。 */
+const updatedLabel = meta.updated
+  ? new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeZone: "UTC" }).format(
+      new Date(`${meta.updated}T00:00:00Z`)
+    )
+  : null;
 
 /* 结构化数据：站点 + 章节列表（搜索不可寻址，故不声明 SearchAction） */
 const jsonLd = JSON.stringify({
@@ -100,7 +107,7 @@ const jsonLd = JSON.stringify({
         </button>
       </div>
       {entries.map((section, index) => (
-        <SectionCard section={section} index={index} repoUrl={`https://github.com/${meta.repo}`} />
+        <SectionCard section={section} index={index} repoUrl={repoUrl} />
       ))}
     </main>
   </div>
@@ -108,7 +115,7 @@ const jsonLd = JSON.stringify({
   <Footer
     siteName={meta.title}
     tagline={meta.tagline}
-    repoUrl={`https://github.com/${meta.repo}`}
+    repoUrl={repoUrl}
     repo={meta.repo}
     license={meta.license}
     sectionCount={entries.length}
@@ -116,25 +123,26 @@ const jsonLd = JSON.stringify({
   />
   <BackTop />
   <!-- 打印稿的出处：屏幕上隐藏，纸上补上仓库与日期 -->
-  <p class="hidden print:block page-wrap pt-6 font-mono text-[9pt] text-[#555]">
-    {meta.title} · https://github.com/{meta.repo} · 更新于 {meta.updated}
+  <p class="hidden print:block page-wrap pt-6 font-mono text-[9pt] text-ink-2">
+    {meta.title} · https://github.com/{meta.repo}
+    {updatedLabel && <> · 更新于 {updatedLabel}</>}
   </p>
+
+  <script>
+    import { initBackTop } from "../client/backtop.ts";
+    import { initLayout } from "../client/layout.ts";
+    import { initSearch } from "../client/search.ts";
+    import { initSpy } from "../client/spy.ts";
+    import { initTheme } from "../client/theme.ts";
+
+    /* 五个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
+    initTheme();
+    initLayout();
+    const spy = initSpy();
+    initSearch({
+      onInfo: (info) => spy.setInfo(info),
+      onApplied: () => spy.refresh()
+    });
+    initBackTop();
+  </script>
 </Base>
-
-<script>
-  import { initBackTop } from "../client/backtop.ts";
-  import { initLayout } from "../client/layout.ts";
-  import { initSearch } from "../client/search.ts";
-  import { initSpy } from "../client/spy.ts";
-  import { initTheme } from "../client/theme.ts";
-
-  /* 四个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
-  initTheme();
-  initLayout();
-  const spy = initSpy();
-  initSearch({
-    onInfo: (info) => spy.setInfo(info),
-    onApplied: () => spy.refresh()
-  });
-  initBackTop();
-</script>

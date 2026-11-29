@@ -102,7 +102,9 @@ export function initSpy(): Spy {
         if (on) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      scrollActiveIntoView(false);
+      /* active 改动会改字号/字重，紧接着量 rail 几何会触发强制同步布局；
+         放到下一帧再量，读到的就是已排好版的结果。 */
+      requestAnimationFrame(() => scrollActiveIntoView(false));
     }
 
     const title = info || (real && hit ? (titles.get(hit)?.textContent ?? "") : "");
@@ -119,8 +121,10 @@ export function initSpy(): Spy {
   };
 
   const frame = rafThrottle(() => {
-    setState(hdr, "scrolled", scrollY > 8);
+    /* 先读后写：spy 要量区块位置，先把 scrolled 写进 DOM 会逼出一次强制同步布局。 */
+    const scrolled = scrollY > 8;
     spy();
+    setState(hdr, "scrolled", scrolled);
   });
 
   addEventListener("scroll", frame, { passive: true });

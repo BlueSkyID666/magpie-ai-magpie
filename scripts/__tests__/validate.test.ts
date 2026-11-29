@@ -112,3 +112,18 @@ test("仓库真实数据通过校验", async () => {
 
   assert.deepEqual(report.errors, []);
 });
+
+test("updated 必须是真实存在的日期", () => {
+  const project = fixture();
+  project.meta.updated = "2026-02-30";
+  assert.match(validateData(project).errors.join("\n"), /YYYY-MM-DD/);
+});
+
+test("未知 meta 字段给出警告而非错误", () => {
+  const project = fixture();
+  (project.meta as unknown as Record<string, unknown>).taglineTypo = "x";
+
+  const report = validateData(project);
+  assert.deepEqual(report.errors, []);
+  assert.match(report.warnings.join("\n"), /未被识别的字段 "taglineTypo"/);
+});
