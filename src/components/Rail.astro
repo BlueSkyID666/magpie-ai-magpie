@@ -10,9 +10,16 @@ const NAV_LINK = [
   "data-[active=true]:[&_.n]:text-accent data-[active=true]:[&_.c]:text-accent",
   "data-[empty=true]:hidden",
   "focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2",
-  "max-[1180px]:grid-cols-[auto_1fr] max-[1180px]:border max-[1180px]:border-line-2",
-  "max-[1180px]:bg-surface max-[1180px]:px-3 max-[1180px]:py-[11px] max-[1180px]:whitespace-nowrap",
-  "max-[1180px]:snap-start max-[1180px]:data-[active=true]:border-accent",
+  /* ≤1180：细下划线 tab，而不是一排带框胶囊 */
+  "max-[1180px]:flex max-[1180px]:items-center max-[1180px]:gap-2",
+  "max-[1180px]:whitespace-nowrap max-[1180px]:px-3 max-[1180px]:py-3",
+  "max-[1180px]:snap-start",
+  "max-[1180px]:hover:bg-transparent max-[1180px]:hover:text-ink",
+  "max-[1180px]:data-[active=true]:bg-transparent",
+  "max-[1180px]:after:absolute max-[1180px]:after:inset-x-2 max-[1180px]:after:bottom-0",
+  "max-[1180px]:after:h-[2px] max-[1180px]:after:rounded-full max-[1180px]:after:bg-transparent",
+  "max-[1180px]:after:transition-colors max-[1180px]:after:duration-150",
+  "max-[1180px]:data-[active=true]:after:bg-accent",
   "max-[1180px]:[&_.c]:hidden max-[1180px]:focus-visible:-outline-offset-2"
 ].join(" ");
 
@@ -30,11 +37,11 @@ const { entries } = Astro.props;
 ---
 
 <aside
-  class="sticky top-[calc(var(--spacing-hdr)+20px)] max-h-[calc(100dvh-var(--spacing-hdr)-64px)] overflow-y-auto scrollbar-thin pt-[15px] text-note max-[1180px]:max-h-none max-[1180px]:overflow-visible group-data-[empty=true]:hidden max-[1180px]:sticky max-[1180px]:top-[var(--spacing-hdr)] max-[1180px]:z-10 max-[1180px]:-mx-[var(--page-gutter)] max-[1180px]:px-[var(--page-gutter)] max-[1180px]:py-2 max-[1180px]:bg-bg max-[1180px]:border-b max-[1180px]:border-line print:hidden"
+  class="sticky top-[calc(var(--spacing-hdr)+20px)] max-h-[calc(100dvh-var(--spacing-hdr)-64px)] overflow-y-auto scrollbar-thin pt-[15px] text-note max-[1180px]:max-h-none max-[1180px]:overflow-visible group-data-[empty=true]:hidden max-[1180px]:sticky max-[1180px]:top-[var(--spacing-hdr)] max-[1180px]:z-10 max-[1180px]:-mx-[var(--page-gutter)] max-[1180px]:px-[var(--page-gutter)] max-[1180px]:pt-2 max-[1180px]:pb-0 max-[1180px]:bg-bg max-[1180px]:border-b max-[1180px]:border-line print:hidden"
   data-rail
 >
   <nav
-    class="grid gap-px max-[1180px]:flex max-[1180px]:gap-1.5 max-[1180px]:overflow-x-auto max-[1180px]:pb-1 max-[1180px]:[scrollbar-width:none] max-[1180px]:[&::-webkit-scrollbar]:hidden max-[1180px]:snap-x max-[1180px]:snap-proximity max-[1180px]:overscroll-x-contain max-[1180px]:[scroll-padding-inline:20px_36px] max-[1180px]:data-[scrollable=true]:rail-mask-r max-[1180px]:data-[left=true]:rail-mask-l max-[1180px]:data-[left=true]:data-[scrollable=true]:rail-mask-lr"
+    class="grid gap-px max-[1180px]:flex max-[1180px]:gap-0.5 max-[1180px]:overflow-x-auto max-[1180px]:pb-0 max-[1180px]:[scrollbar-width:none] max-[1180px]:[&::-webkit-scrollbar]:hidden max-[1180px]:snap-x max-[1180px]:snap-proximity max-[1180px]:overscroll-x-contain max-[1180px]:[scroll-padding-inline:20px_36px] max-[1180px]:data-[scrollable=true]:rail-mask-r max-[1180px]:data-[left=true]:rail-mask-l max-[1180px]:data-[left=true]:data-[scrollable=true]:rail-mask-lr"
     aria-label="章节导航"
   >
     {entries.map((entry, index) => (

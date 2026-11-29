@@ -145,7 +145,7 @@ html {
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--spacing-hdr) + 20px);
   @media (width <= 1180px) {
-    scroll-padding-top: calc(var(--spacing-hdr) + 73px);
+    scroll-padding-top: calc(var(--spacing-hdr) + 60px);
   }
 }
 
@@ -337,13 +337,13 @@ html {
   }
 }
 
-/* ≤640：名称 → 描述 → 站点，站点作为脚注 */
+/* ≤640：图标 + 名称/域名 + 箭头一行，描述整行跟在下面 */
 @media (width <= 640px) {
   .row-link {
     grid-template-areas:
       "mg name arrow"
-      "mg desc arrow"
-      "mg url arrow";
+      "mg url url"
+      "mg desc desc";
   }
 }
 
