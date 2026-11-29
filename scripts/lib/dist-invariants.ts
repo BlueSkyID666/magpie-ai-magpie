@@ -16,8 +16,12 @@ export interface DistReport {
   notes: string[];
 }
 
-/** 校验 dist 的产物契约。纯函数式：只读不写，返回错误列表。 */
-export async function checkDist(outDir: string): Promise<DistReport> {
+/** 校验 dist 的产物契约。纯函数式：只读不写，返回错误列表。
+ *  `requireCsp` 只对生产产物开启：单测 fixture 不必构造 CSP meta。 */
+export async function checkDist(
+  outDir: string,
+  { requireCsp = false }: { requireCsp?: boolean } = {}
+): Promise<DistReport> {
   const errors: string[] = [];
   const notes: string[] = [];
 
@@ -53,7 +57,7 @@ export async function checkDist(outDir: string): Promise<DistReport> {
       errors.push(`${rel}: 重复 id "${id}"`);
     }
 
-    errors.push(...checkCspHashes(html, rel));
+    errors.push(...checkCspHashes(html, rel, requireCsp));
 
     if (rel === "index.html") {
       const size = Buffer.byteLength(html);
@@ -158,11 +162,14 @@ async function collectHtml(dir: string): Promise<string[]> {
  * CSP 里的内联脚本/样式哈希必须与页面内容逐字节一致，否则浏览器会静默拦掉它们
  * （主题引导不执行 = 首屏闪白 + 主题不跟随）。
  */
-function checkCspHashes(html: string, rel: string): string[] {
-  const tag = html.match(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/)?.[0];
-  if (!tag) return [];
-  const content = tag.match(/content="([^"]*)"/)?.[1] ?? "";
+function checkCspHashes(html: string, rel: string, requireCsp: boolean): string[] {
   const errors: string[] = [];
+  const tag = html.match(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/)?.[0];
+  if (!tag) {
+    if (requireCsp) errors.push(`${rel}: 缺少 CSP meta（生产产物必须带 CSP）`);
+    return errors;
+  }
+  const content = tag.match(/content="([^"]*)"/)?.[1] ?? "";
 
   const hashOf = (text: string): string =>
     `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { checkDist } from "./lib/dist-invariants.ts";
 
 const outDir = resolve(import.meta.dirname, "..", "dist");
-const { errors, notes } = await checkDist(outDir);
+const { errors, notes } = await checkDist(outDir, { requireCsp: true });
 
 for (const note of notes) console.log(`· ${note}`);
 

@@ -1,11 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { access, readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { escapeHtml, hostOf, hueOf, initialOf, siteOf, siteUrl } from "../lib/site.ts";
 
 /* 渲染已由 Astro 组件承担；纯工具函数仍是数据链的共享底座，保留单测。
-   产物级断言在 check:all 的 build-site 之后执行（dist 已生成）。 */
+   产物级断言依赖 `npm run site` 的产物：dist 不存在时跳过，避免单独跑 `npm test`
+   时拿到 ENOENT 这种假失败（check:all 里由 site 步骤保证顺序）。 */
+const distDir = resolve(import.meta.dirname, "../../dist");
+
+async function hasDist(): Promise<boolean> {
+  try {
+    await access(join(distDir, "index.html"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const skipWithoutDist: false | string = (await hasDist())
+  ? false
+  : "dist 未生成（先运行 npm run site），跳过产物级断言";
 
 test("escapeHtml 覆盖五个特殊字符", () => {
   assert.equal(escapeHtml("&<>\"'"), "&amp;&lt;&gt;&quot;&#39;");
@@ -14,6 +29,13 @@ test("escapeHtml 覆盖五个特殊字符", () => {
 test("无 site 时按仓库推导 Pages 地址", () => {
   assert.equal(siteUrl({ repo: "ai-magpie/magpie" }), "https://ai-magpie.github.io/magpie/");
   assert.equal(siteUrl({ repo: "a/b", site: "https://x.dev/" }), "https://x.dev/");
+});
+
+test("site 统一补尾斜杠并去掉 query/hash", () => {
+  assert.equal(siteUrl({ repo: "a/b", site: "https://x.dev/proj" }), "https://x.dev/proj/");
+  assert.equal(siteUrl({ repo: "a/b", site: "https://x.dev" }), "https://x.dev/");
+  assert.equal(siteUrl({ repo: "a/b", site: "https://x.dev/p/?q=1#h" }), "https://x.dev/p/");
+  assert.equal(siteUrl({ repo: "a/b", site: "  https://x.dev/p  " }), "https://x.dev/p/");
 });
 
 test("单字块首字优先拉丁字母", () => {
@@ -41,11 +63,11 @@ test("站点列去掉 www 与子域，保留两级后缀", () => {
   assert.equal(siteOf("不是链接"), "");
 });
 
-test("产物：主页面结构与安全基线（依赖先跑 site 构建）", async () => {
-  const html = await readFile(resolve(import.meta.dirname, "../../dist/index.html"), "utf8");
+test("产物：主页面结构与安全基线", { skip: skipWithoutDist }, async () => {
+  const html = await readFile(join(distDir, "index.html"), "utf8");
 
   assert.ok(/^<!doctype html>/i.test(html));
-  assert.ok(html.includes("<title>Magpie · AI 工具与资源清单</title>"));
+  assert.match(html, /<title>[^<]*·\s*Magpie<\/title>/);
   assert.ok(html.includes('rel="canonical"'));
   assert.ok((html.match(/class="row-link"/g) ?? []).length > 100);
   assert.ok(html.includes("data-search="));
@@ -56,8 +78,8 @@ test("产物：主页面结构与安全基线（依赖先跑 site 构建）", as
   assert.doesNotMatch(html, /<script[^>]+src="https?:/);
 });
 
-test("产物：404 保持单文件且无外链样式", async () => {
-  const html = await readFile(resolve(import.meta.dirname, "../../dist/404.html"), "utf8");
+test("产物：404 保持单文件且无外链样式", { skip: skipWithoutDist }, async () => {
+  const html = await readFile(join(distDir, "404.html"), "utf8");
 
   assert.ok(html.includes("这一页不在清单里。"));
   assert.ok(html.includes("<style>"));

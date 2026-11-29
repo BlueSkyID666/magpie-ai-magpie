@@ -1,6 +1,6 @@
 import type { AstroIntegration } from "astro";
 import { readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   findRootRelativeAssets,
@@ -29,6 +29,16 @@ export default function sitePostprocess(): AstroIntegration {
         const htmlFiles = await listHtmlFiles(outDir);
         if (htmlFiles.length === 0) {
           throw new Error(`${name}: ${outDir} 下没有任何 HTML，构建产物不完整`);
+        }
+
+        /* 相对 base 只对产物根目录的页面成立：a/b/index.html 里的 './_astro/…'
+           会从 a/b/ 解析，子路径部署必然 404。宁可构建失败，也不要静默发布坏链接。 */
+        const nested = htmlFiles.filter((file) => dirname(relative(outDir, file)) !== ".");
+        if (nested.length > 0) {
+          const names = nested.slice(0, 3).map((file) => relative(outDir, file));
+          throw new Error(
+            `${name}: base './' 只支持根级页面，子目录页面无法相对化：${names.join("、")}`
+          );
         }
 
         /* 1) 相对化，并断言没有残留 */

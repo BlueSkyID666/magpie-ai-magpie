@@ -76,6 +76,13 @@ test("嵌套页面按自身目录解析相对引用", async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
+test("生产模式要求 CSP meta", async () => {
+  const dir = await fixture(validFiles());
+  const { errors } = await checkDist(dir, { requireCsp: true });
+  assert.ok(errors.some((e) => e.includes("缺少 CSP meta")));
+  await rm(dir, { recursive: true, force: true });
+});
+
 test("404 缺少内联样式 / noindex 会失败", async () => {
   const files = validFiles();
   files["404.html"] = "<!doctype html><html><head></head><body>404</body></html>";
