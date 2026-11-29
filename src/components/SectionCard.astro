@@ -48,20 +48,22 @@ const SEC_D = [
   aria-labelledby={`${section.anchor}-title`}
 >
   <header class={SEC_H}>
-    <div class="flex flex-none items-baseline gap-2">
+    <div class="flex flex-none items-baseline gap-4 max-[860px]:gap-3">
       <span
-        class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
+        class="w-[26px] text-center font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
         aria-hidden="true"
       >
         {pad2(index + 1)}
       </span>
-      <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]" id={`${section.anchor}-title`}>
-        {section.title}
-      </h2>
-      <span class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]">
-        <span data-total={section.items.length}>{section.items.length}</span>
-        <span class="sr-only">&nbsp;个条目</span>
-      </span>
+      <div class="flex items-baseline gap-2">
+        <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]" id={`${section.anchor}-title`}>
+          {section.title}
+        </h2>
+        <span class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]">
+          <span data-total={section.items.length}>{section.items.length}</span>
+          <span class="sr-only">&nbsp;个条目</span>
+        </span>
+      </div>
     </div>
     <p class={SEC_D}>{section.description}</p>
   </header>
