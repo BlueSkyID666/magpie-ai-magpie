@@ -210,6 +210,10 @@ html {
   }
   @media (width <= 860px) {
     grid-template-columns: 26px minmax(0, 1fr) 16px;
+    grid-template-areas:
+      "mg name arrow"
+      "mg url arrow"
+      "desc desc desc";
     align-items: start;
     column-gap: calc(var(--spacing) * 3);
     row-gap: 2px;
@@ -237,7 +241,7 @@ html {
   user-select: none;
   @media (width <= 860px) {
     grid-area: mg;
-    align-self: start;
+    align-self: center;
   }
 }
 
@@ -309,8 +313,7 @@ html {
     color 150ms var(--ease-out-cjk);
   @media (width <= 860px) {
     grid-area: arrow;
-    align-self: start;
-    margin-top: 5px;
+    align-self: center;
     opacity: 0.45;
     transform: none;
   }
@@ -343,28 +346,6 @@ html {
   }
   .row-link .row-arrow {
     grid-area: arrow;
-  }
-}
-
-/* 641–860（平板竖屏）：名称/域名上下叠，描述整行 */
-@media (641px <= width <= 860px) {
-  .row-link {
-    grid-template-columns: 26px minmax(0, 1fr) 16px;
-    grid-template-areas:
-      "mg name arrow"
-      "mg url  url"
-      "mg desc desc";
-    align-items: start;
-  }
-}
-
-/* ≤640：图标 + 名称/域名 + 箭头一行，描述整行跟在下面 */
-@media (width <= 640px) {
-  .row-link {
-    grid-template-areas:
-      "mg name arrow"
-      "mg url url"
-      "mg desc desc";
   }
 }
 
