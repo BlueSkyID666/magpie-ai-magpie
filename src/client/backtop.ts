@@ -15,6 +15,8 @@ export function initBackTop(): void {
 
   button.addEventListener("click", () => {
     scrollTo({ top: 0, behavior: reduceMotion.matches ? "instant" : "smooth" });
+    /* 回到顶部后按钮会隐藏，焦点不掉回 body：交给主内容（#main 带 tabindex="-1"）。 */
+    document.getElementById("main")?.focus({ preventScroll: true });
   });
 
   addEventListener("scroll", update, { passive: true });

@@ -18,6 +18,7 @@ export function initTheme(): void {
   const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
   const icons = [...document.querySelectorAll<SVGElement>("[data-theme-icon]")];
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const live = document.querySelector<HTMLElement>("[data-theme-live]");
   const mql = matchMedia("(prefers-color-scheme: dark)");
 
   const chosen = (): string | null => root.dataset.theme ?? null;
@@ -52,6 +53,7 @@ export function initTheme(): void {
     else root.dataset.theme = value;
     writeStored(value === "system" ? null : value);
     apply();
+    if (live) live.textContent = `主题：${labelOf(mode())}`;
   };
 
   toggle?.addEventListener("click", () => {
