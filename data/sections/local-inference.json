@@ -36,7 +36,7 @@
     {
       "name": "Jan",
       "url": "https://jan.ai/",
-      "description": "开源的桌面端本地 AI 客户端，兼容 OpenAI 接口与离线运行。"
+      "description": "开源的桌面端本地 AI 客户端，兼容 OpenAI 接口并支持离线运行。"
     },
     {
       "name": "KoboldCpp",

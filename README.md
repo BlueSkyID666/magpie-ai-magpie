@@ -8,7 +8,7 @@
 
 大模型、编程 Agent、视频、图像、语音、MCP、RAG 等，按分类整理，每个工具一句话。链接定期检查。
 
-收录 176 个工具 · 数据更新 2026-11-28
+收录 176 个工具 · 数据更新 2026-11-29
 
 ## 目录
 
@@ -144,14 +144,14 @@
 - [SGLang](https://github.com/sgl-project/sglang) — 面向高并发服务的推理框架，提供 RadixAttention 等优化。
 - [LM Studio](https://lmstudio.ai) — 桌面端本地模型运行器，带图形界面与本地 API。
 - [llamafile](https://github.com/Mozilla-Ocho/llamafile) — 把模型与运行时打包成单个可执行文件，双击即可本地运行。
-- [Jan](https://jan.ai/) — 开源的桌面端本地 AI 客户端，兼容 OpenAI 接口与离线运行。
+- [Jan](https://jan.ai/) — 开源的桌面端本地 AI 客户端，兼容 OpenAI 接口并支持离线运行。
 - [KoboldCpp](https://github.com/LostRuins/koboldcpp) — 基于 llama.cpp 的单文件推理前端，面向写作与互动场景。
 - [ExLlamaV3](https://github.com/turboderp-org/exllamav3) — 面向消费级 GPU 的快速推理引擎，前代 ExLlamaV2 生态成熟。
 - [MLX](https://github.com/ml-explore/mlx) — Apple 为自家芯片设计的数组框架，支持本地训练与推理。
 
 ## 编程 Agent
 
-在终端或编辑器里自主执行开发任务的代理，覆盖开箱即用产品与可自托管方案；IDE 插件形态（如 Cline）按 Agent 能力归入此处，完整编辑器产品见 AI 编辑器分类。
+终端与编辑器里的自主编程代理；IDE 插件按 Agent 能力归入，完整编辑器见 AI 编辑器分类。
 
 - [Claude Code](https://claude.com/product/claude-code) — Anthropic 的终端编程代理，可读取仓库、执行命令并修改代码。
 - [OpenAI Codex CLI](https://github.com/openai/codex) — OpenAI 的开源终端编码代理，支持沙箱执行与审批。
@@ -181,7 +181,7 @@
 
 ## Agent 开发框架
 
-构建、编排与部署 Agent 的库与运行时，从单 Agent 循环到多 Agent 工作流；个别检索/提示优化类边界条目在描述中注明收录口径。
+构建、编排与部署 Agent 的库与运行时；检索/提示优化类边界工具的收录口径见各自描述。
 
 - [LangGraph](https://github.com/langchain-ai/langgraph) — 以图结构编排有状态 Agent，支持持久化与人工介入。
 - [CrewAI](https://github.com/crewAIInc/crewAI) — 面向多 Agent 协作的框架，用角色与任务描述工作流。
@@ -225,14 +225,14 @@ Model Context Protocol 的规范、注册表、目录与开发工具；不逐个
 
 ## AI 搜索
 
-面向 AI 应用的搜索与抓取 API，以及带引用的答案引擎；MCP 型检索服务与付费 API 门槛在描述中注明。
+面向 AI 的搜索与抓取 API，以及带引用的答案引擎；MCP 型检索与付费门槛见各自描述。
 
 - [Perplexity](https://www.perplexity.ai/) — 带引用的 AI 搜索与答案引擎，提供消费级产品与 API。
 - [Exa](https://exa.ai/) — 面向 AI 的语义搜索 API，支持按内容与链接检索。
 - [Tavily](https://tavily.com/) — 为 Agent 设计的搜索 API，返回可直接使用的结果摘要。
 - [Brave Search API](https://brave.com/search/api/) — 独立索引的搜索 API，适合替代通用搜索引擎接口。
 - [Jina AI](https://jina.ai/) — 网页读取、搜索与向量化工具，常用于 RAG 数据准备。
-- [Firecrawl](https://www.firecrawl.dev/) — 把网页抓取并转换为 Markdown 的 API，适合喂给 LLM。
+- [Firecrawl](https://www.firecrawl.dev/) — 抓取网页并转换为 Markdown 的 API，适合喂给 LLM。
 - [Kagi](https://kagi.com/) — 付费无广告搜索引擎，提供 API 与可定制结果。
 - [Context7](https://context7.com/) — 为编程助手提供最新文档与代码示例的检索服务，可经 MCP Server 接入。
 
@@ -253,7 +253,7 @@ Model Context Protocol 的规范、注册表、目录与开发工具；不逐个
 
 ## 办公与通用 Agent
 
-面向日常工作的 AI 产品，以及可自主执行多步任务的通用 Agent；设计工具仅在 AI 深度集成时按平台收录，生成模型本身见图像生成分类。
+日常工作 AI 产品与通用 Agent；设计工具仅在 AI 深度集成时收录，生成模型见图像生成分类。
 
 - [NotebookLM](https://notebooklm.google.com/) — 基于资料的 AI 笔记与研究助手，可生成摘要、问答与音频概览。
 - [Notion AI](https://www.notion.com/product/ai) — Notion 内置的 AI 写作、检索与数据库助手。

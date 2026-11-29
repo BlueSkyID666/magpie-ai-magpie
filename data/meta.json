@@ -7,5 +7,5 @@
   "site": "https://ai-magpie.github.io/magpie/",
   "license": "MIT",
   "contributing": "发现遗漏或失效的工具，欢迎提交 PR。请按分类收录，每个工具附一句话说明它解决什么问题。提交前运行 `npm run format` 统一格式。",
-  "updated": "2026-11-28"
+  "updated": "2026-11-29"
 }

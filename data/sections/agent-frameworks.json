@@ -1,7 +1,7 @@
 {
   "id": "agent-frameworks",
   "title": "Agent 开发框架",
-  "description": "构建、编排与部署 Agent 的库与运行时，从单 Agent 循环到多 Agent 工作流；个别检索/提示优化类边界条目在描述中注明收录口径。",
+  "description": "构建、编排与部署 Agent 的库与运行时；检索/提示优化类边界工具的收录口径见各自描述。",
   "items": [
     {
       "name": "LangGraph",
