@@ -23,14 +23,14 @@
      --color-line-2     强调分隔与次级控件描边：顶栏竖线、页脚下划线、chip、胶囊、返回顶部
      --color-field-line 主控件边界：搜索框、主按钮、skip link（浅/深都 ≥3:1）
      --color-grid-line  首屏方格纹理（见 hero.css） */
-  --color-line: #dedfe4;
-  --color-line-2: #c3c7ce;
-  --color-field-line: #8a9099;
+  --color-line: #d2d5da;
+  --color-line-2: #b6bac1;
+  --color-field-line: #82888f;
   --color-hover: #f5f6f8;
   --color-accent: #0f766e;
   --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
   /* 首屏方格线色：浅色用浅灰，深色对齐 Astro Themes 的 #23262d */
-  --color-grid-line: #e6e7ea;
+  --color-grid-line: #e3e4e7;
   /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
   --color-head: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
 
@@ -113,7 +113,7 @@
   --color-ink-3: #7f868e;
   --color-line: #2b2f36;
   --color-line-2: #3d424a;
-  --color-field-line: #666d76;
+  --color-field-line: #5f666e;
   --color-hover: #1a1c20;
   --color-accent: #23ab9c;
   --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
@@ -136,7 +136,7 @@
     --color-ink-3: #7f868e;
     --color-line: #2b2f36;
     --color-line-2: #3d424a;
-    --color-field-line: #666d76;
+    --color-field-line: #5f666e;
     --color-hover: #1a1c20;
     --color-accent: #23ab9c;
     --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);

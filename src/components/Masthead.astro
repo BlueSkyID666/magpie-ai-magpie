@@ -21,7 +21,7 @@ const eyebrowUpdated = updatedLabel ? `更新于 ${updatedLabel}` : null;
 
 <section class="relative overflow-hidden border-b border-line" aria-label="站点简介">
   <div class="hero-field" aria-hidden="true"></div>
-  <div class="page-wrap relative z-10 grid grid-cols-1 gap-y-4 pt-14 pb-16 max-[640px]:pt-7 max-[640px]:pb-10 landscape-short:gap-2 landscape-short:py-3.5">
+  <div class="page-wrap relative z-10 grid grid-cols-1 gap-y-4 pt-16 pb-16 max-[640px]:pt-8 max-[640px]:pb-10 landscape-short:gap-2 landscape-short:py-3.5">
     <p class="m-0 inline-flex items-center gap-2 font-mono text-meta uppercase tracking-[0.12em] text-ink-2 before:size-[5px] before:rounded-full before:bg-accent before:shadow-[0_0_0_3px_var(--color-accent-soft)] landscape-short:hidden">
       {eyebrowBase}
       {eyebrowUpdated && <span class="max-[340px]:hidden"> · {eyebrowUpdated}</span>}
