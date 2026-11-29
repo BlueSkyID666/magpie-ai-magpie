@@ -153,8 +153,8 @@ html {
 @utility row-link {
   display: grid;
   grid-template-columns: var(--row-cols);
-  /* 三列字号不同，按基线对齐；再把整行内容块垂直居中（min-height 撑高时不会顶到上边） */
-  align-items: baseline;
+  /* 五列统一垂直居中：两行描述时名字/站点不会贴第一行 */
+  align-items: center;
   align-content: center;
   gap: calc(var(--spacing) * 4);
   min-height: 3.5rem;
@@ -237,15 +237,14 @@ html {
   font-size: var(--text-row);
   font-weight: 500;
   letter-spacing: -0.008em;
+  /* 单行截断：名称一律不换行，避免个别长名把行高撑乱 */
   text-overflow: ellipsis;
   white-space: nowrap;
   font-synthesis-weight: none;
-  @media (width <= 1000px) {
-    white-space: normal;
-  }
   @media (width <= 860px) {
     grid-area: name;
-    overflow: visible;
+    /* 窄屏名称区更窄，同样保留省略号，完整名称在 title 里 */
+    min-width: 0;
   }
 }
 

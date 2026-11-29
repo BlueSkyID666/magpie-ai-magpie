@@ -204,7 +204,16 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
 
     for (const [id, link] of railById) {
       const count = counts.get(id) ?? 0;
-      setState(link, "empty", filtering && count === 0);
+      /* 命中 0 条的章节被隐藏：链接要一并退出 Tab 序列，pointer-events 管不到键盘。 */
+      const disabled = filtering && count === 0;
+      setState(link, "empty", disabled);
+      if (disabled) {
+        link.tabIndex = -1;
+        link.setAttribute("aria-disabled", "true");
+      } else {
+        link.removeAttribute("tabindex");
+        link.removeAttribute("aria-disabled");
+      }
       const badge = railCount.get(link);
       if (badge) badge.textContent = filtering ? String(count) : (badge.dataset.all ?? "");
     }

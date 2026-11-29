@@ -14,6 +14,7 @@ const { count, class: className } = Astro.props;
 
 <search
   data-search-box
+  aria-label="站内搜索"
   class:list={[
     "group/search flex items-center rounded-btn border border-field-line bg-surface transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent-soft forced:border-[ButtonBorder]",
     className
