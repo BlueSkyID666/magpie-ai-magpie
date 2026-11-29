@@ -1,15 +1,15 @@
 /**
- * 主题注册表：全站唯一一份主题名单。
- * 组件、引导脚本、meta 颜色都从这里派生；新增主题只改这里 + tokens.css。
+ * 主题注册表：两套调色板 + 三种模式（跟随系统 / 浅色 / 深色）。
+ * 组件、引导脚本、meta 颜色都从这里派生。
  * @module
  */
 
 /**
  * @typedef {object} Theme
- * @property {string | null} id        null 表示「跟随系统」
+ * @property {"light" | "dark"} id
  * @property {string} label
- * @property {string | null} metaColor 浏览器 UI 颜色
- * @property {boolean | null} dark
+ * @property {string} metaColor 浏览器 UI 颜色
+ * @property {boolean} dark
  */
 
 /** @type {Theme[]} */
@@ -18,16 +18,24 @@ export const THEMES = [
   { id: "dark", label: "深色", metaColor: "#0a0a0c", dark: true }
 ];
 
-export const STORAGE_KEY = "magpie-theme";
+/** 循环顺序：跟随系统 → 浅色 → 深色 → 跟随系统。 */
+export const MODES = [
+  { id: "system", label: "跟随系统" },
+  { id: "light", label: "浅色" },
+  { id: "dark", label: "深色" }
+];
 
 /**
- * 二态切换：深色 → 浅色，其余一律回深色。
+ * 点击按钮时的下一档。
  * @param {string} id
  * @returns {string}
  */
-export function toggleTarget(id) {
-  return id === "dark" ? "light" : "dark";
+export function nextMode(id) {
+  const index = MODES.findIndex((mode) => mode.id === id);
+  return MODES[(index + 1) % MODES.length].id;
 }
+
+export const STORAGE_KEY = "magpie-theme";
 
 /**
  * @param {string | null | undefined} id

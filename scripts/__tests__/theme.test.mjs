@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STORAGE_KEY, THEMES, themeById, toggleTarget } from "../../src/lib/theme.js";
+import { MODES, STORAGE_KEY, THEMES, nextMode, themeById } from "../../src/lib/theme.js";
 import { themeBootScript } from "../../src/lib/theme-boot.js";
 
 test("注册表：只有浅色与深色两套", () => {
@@ -10,10 +10,22 @@ test("注册表：只有浅色与深色两套", () => {
   );
 });
 
-test("二态切换：深色 → 浅色，其余 → 深色", () => {
-  assert.equal(toggleTarget("light"), "dark");
-  assert.equal(toggleTarget("dark"), "light");
-  assert.equal(toggleTarget("unknown"), "dark");
+test("循环顺序：跟随系统 → 浅色 → 深色 → 跟随系统", () => {
+  assert.equal(nextMode("system"), "light");
+  assert.equal(nextMode("light"), "dark");
+  assert.equal(nextMode("dark"), "system");
+  assert.equal(nextMode("unknown"), "system");
+});
+
+test("三种模式：跟随系统 / 浅色 / 深色", () => {
+  assert.deepEqual(
+    MODES.map((mode) => mode.id),
+    ["system", "light", "dark"]
+  );
+  assert.deepEqual(
+    MODES.map((mode) => mode.label),
+    ["跟随系统", "浅色", "深色"]
+  );
 });
 
 test("未知主题（含已下线的纸色/夜色）回退到浅色", () => {
