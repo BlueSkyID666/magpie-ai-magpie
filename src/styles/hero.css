@@ -1,14 +1,33 @@
-/* 首屏与全页背景：只被主页的 global.css 引入，404 不加载 */
-/* 点阵铺在 body 上：卡片不透明，纹理只在 hero、左右留白与卡片缝隙里透出来 */
-.page-texture {
+/* 首屏背景：只被主页的 global.css 引入，404 不加载 */
+
+/* header 与 hero 共用一套点阵；hero 用 --spacing-hdr 把网格相位接上 */
+.header-dots {
   background-image:
     radial-gradient(circle at 1px 1px, var(--color-grid-dot) 1px, transparent 0),
-    radial-gradient(52rem 36rem at 82% -6%, var(--color-accent-soft), transparent 70%);
+    radial-gradient(52rem 36rem at 82% 0%, var(--color-accent-soft), transparent 70%);
   background-size:
     15px 15px,
     100% 100%;
   background-repeat: repeat, no-repeat;
-  background-attachment: fixed;
+}
+
+.hero-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--color-grid-dot) 1px, transparent 0),
+    radial-gradient(52rem 36rem at 82% 0%, var(--color-accent-soft), transparent 70%);
+  background-size:
+    15px 15px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-position:
+    0 calc(var(--spacing-hdr) * -1),
+    0 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 52%, transparent 98%);
 }
 
 /* hero 右侧同心圆弧：静态、不抢文字 */
@@ -51,7 +70,8 @@
 }
 
 @media print {
-  .page-texture {
+  .header-dots,
+  .hero-field {
     background-image: none;
   }
   .hero-rings {

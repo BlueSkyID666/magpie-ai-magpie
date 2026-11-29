@@ -36,7 +36,7 @@ const csp = import.meta.env.PROD ? PRODUCTION_CSP : null;
   >
     <script is:inline set:html={boot} />
   </Head>
-  <body class="page-texture bg-bg font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]">
+  <body class="bg-bg font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]">
     <slot />
   </body>
 </html>
