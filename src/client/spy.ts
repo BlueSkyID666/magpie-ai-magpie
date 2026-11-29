@@ -125,6 +125,8 @@ export function initSpy(): Spy {
     const scrolled = scrollY > 8;
     spy();
     setState(hdr, "scrolled", scrolled);
+    /* 同步到根元素，便于让移动端筛选条与顶栏一起切换实色背景 */
+    document.documentElement.toggleAttribute("data-scrolled", scrolled);
   });
 
   addEventListener("scroll", frame, { passive: true });
