@@ -319,44 +319,42 @@ html {
   }
 }
 
-/* ≥861：flex 行——名称定宽对齐，描述吃掉剩余宽度，域名按内容宽度右对齐 */
+/* ≥861：名称 + 域名同列，描述占剩余宽度，箭头在行尾 */
 @media (width >= 861px) {
   .row-link {
-    display: flex;
-    gap: calc(var(--spacing) * 4);
+    grid-template-columns: 26px 12rem minmax(0, 1fr) 14px;
+    grid-template-areas:
+      "mg name desc arrow"
+      "mg url  desc arrow";
+    row-gap: 2px;
   }
   .row-link .row-mark {
-    flex: 0 0 26px;
+    grid-area: mg;
   }
   .row-link .row-name {
-    flex: 0 0 12rem;
+    grid-area: name;
   }
   .row-link .row-desc {
-    flex: 1 1 auto;
-    min-width: 0;
+    grid-area: desc;
   }
   .row-link .row-site {
-    flex: 0 0 auto;
+    grid-area: url;
+    text-align: left;
   }
   .row-link .row-arrow {
-    flex: 0 0 auto;
+    grid-area: arrow;
   }
 }
 
-/* 641–860（平板竖屏）：名称与站点同行、描述整行，行高从 90 降到 ~64 */
+/* 641–860（平板竖屏）：名称/域名上下叠，描述整行 */
 @media (641px <= width <= 860px) {
   .row-link {
-    grid-template-columns: 26px minmax(0, 12rem) minmax(0, 1fr) 14px;
+    grid-template-columns: 26px minmax(0, 1fr) 16px;
     grid-template-areas:
-      "mg name url arrow"
-      "mg desc desc desc";
-    align-items: center;
-  }
-  .row-link .row-mark {
-    align-self: center;
-  }
-  .row-link .row-site {
-    text-align: right;
+      "mg name arrow"
+      "mg url  url"
+      "mg desc desc";
+    align-items: start;
   }
 }
 
