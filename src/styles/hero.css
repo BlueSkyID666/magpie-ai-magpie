@@ -1,0 +1,60 @@
+/* 首屏与全页背景：只被主页的 global.css 引入，404 不加载 */
+/* 点阵铺在 body 上：卡片不透明，纹理只在 hero、左右留白与卡片缝隙里透出来 */
+.page-texture {
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--color-grid-dot) 1px, transparent 0),
+    radial-gradient(52rem 36rem at 82% -6%, var(--color-accent-soft), transparent 70%);
+  background-size:
+    15px 15px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed;
+}
+
+/* hero 右侧同心圆弧：静态、不抢文字 */
+.hero-rings {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(62%, 900px);
+  height: 82%;
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 96%);
+  mask-image: linear-gradient(to top, #000 30%, transparent 96%);
+}
+.hero-rings .ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-accent) 22%, var(--color-line));
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+}
+.hero-rings .ring-faint {
+  stroke-opacity: 0.32;
+}
+.hero-rings .ring-dash {
+  stroke-dasharray: 2 7;
+  stroke-opacity: 0.5;
+}
+.hero-rings .dot {
+  fill: color-mix(in srgb, var(--color-accent) 55%, var(--color-line-2));
+  stroke: none;
+}
+
+@media (width <= 640px) {
+  .hero-rings {
+    right: -20%;
+    width: 120%;
+    height: 70%;
+    opacity: 0.35;
+  }
+}
+
+@media print {
+  .page-texture {
+    background-image: none;
+  }
+  .hero-rings {
+    display: none;
+  }
+}

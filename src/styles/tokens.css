@@ -26,6 +26,8 @@
   --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
   /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
   --color-head: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+  /* 全页点阵纹理 */
+  --color-grid-dot: color-mix(in srgb, var(--color-line) 52%, transparent);
 
   /* 站点字阶：12 / 13 / 14 / 16。用自有键，不覆盖 Tailwind 的 text-sm / text-lg。 */
   --text-meta: 0.75rem;
@@ -110,6 +112,7 @@
   --mark-bg-l: 15%;
   --mark-border-l: 23%;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+  --color-grid-dot: color-mix(in srgb, var(--color-line) 42%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -132,6 +135,7 @@
     --mark-bg-l: 15%;
     --mark-border-l: 23%;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+    --color-grid-dot: color-mix(in srgb, var(--color-line) 42%, transparent);
   }
 }
 
