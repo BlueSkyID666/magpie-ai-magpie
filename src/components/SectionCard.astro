@@ -23,13 +23,15 @@ interface Props {
 const { section, index, repoUrl } = Astro.props;
 
 const SEC = [
-  "overflow-hidden rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
+  "rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
   "target:border-accent/45 motion-safe:target:animate-pulse-ring",
   "[&:not(:first-of-type)]:mt-8 print:border-0"
 ].join(" ");
 const SEC_H = [
-  "flex items-baseline gap-x-4 border-b border-line bg-head px-5 pt-[15px] pb-3.5",
-  "print:break-after-avoid",
+  "flex items-baseline gap-x-4 rounded-t-[11px] border-b border-line bg-head px-5 pt-[15px] pb-3.5",
+  /* ≥1181（左侧 rail 布局）时章节头吸在 app header 下方 */
+  "min-[1181px]:sticky min-[1181px]:top-[var(--spacing-hdr)] min-[1181px]:z-10 min-[1181px]:bg-head-solid",
+  "print:break-after-avoid print:static",
   "max-[860px]:flex-wrap max-[860px]:gap-y-1.5",
   "max-[640px]:px-4 max-[640px]:pt-3.5 max-[640px]:pb-[13px]"
 ].join(" ");
@@ -83,7 +85,10 @@ const SEC_D = [
       。
     </p>
   ) : (
-    <ul class="m-0 list-none p-0 print:[&>li]:break-inside-avoid" role="list">
+    <ul
+      class="m-0 list-none overflow-hidden rounded-b-[11px] p-0 print:[&>li]:break-inside-avoid"
+      role="list"
+    >
       {section.items.map((item) => (
         <Row item={item} sectionTitle={section.title} />
       ))}
