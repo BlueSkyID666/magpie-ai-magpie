@@ -14,7 +14,7 @@ const { siteName, count } = Astro.props;
   data-hdr
   class="group sticky top-0 z-20 bg-bg/88 backdrop-blur-[10px] supports-[not((-webkit-backdrop-filter:blur(1px))or(backdrop-filter:blur(1px)))]:bg-bg no-transparency:bg-bg no-transparency:backdrop-blur-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line after:opacity-0 after:transition-opacity after:duration-200 after:ease-out-cjk data-[scrolled=true]:after:opacity-100 print:hidden"
 >
-  <div class="page-wrap flex h-[var(--header-h)] items-center gap-3.5 max-[640px]:h-auto max-[640px]:flex-wrap max-[640px]:gap-y-2 max-[640px]:py-[9px]">
+  <div class="page-wrap flex h-[var(--header-h)] items-center gap-3.5 max-[640px]:h-auto max-[640px]:flex-nowrap max-[640px]:gap-y-2 max-[640px]:py-[9px]">
     <Brand name={siteName} href="./" class="flex-none" />
     <span
       class="h-4 w-px shrink-0 bg-line-2 opacity-0 transition-opacity duration-[250ms] max-[420px]:hidden group-data-[running=true]:opacity-100"
@@ -29,7 +29,7 @@ const { siteName, count } = Astro.props;
       <ThemeSwitch />
       <search
         data-search-box
-        class="group flex h-8 w-[248px] items-center rounded-btn border border-field-line bg-surface transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent-soft min-[641px]:max-[1180px]:w-[min(248px,34vw)] max-[640px]:order-5 max-[640px]:w-full max-[640px]:basis-full forced:border-[ButtonBorder]"
+        class="group/search flex h-8 w-[248px] min-w-0 items-center rounded-btn border border-field-line bg-surface transition-[border-color,box-shadow] duration-150 focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent-soft min-[641px]:max-[1180px]:w-[min(248px,34vw)] max-[640px]:h-9 max-[640px]:max-w-[420px] max-[640px]:flex-1 forced:border-[ButtonBorder]"
       >
         <svg
           class="ml-2 size-[13px] shrink-0 text-ink-3"
@@ -68,7 +68,7 @@ const { siteName, count } = Astro.props;
           ×
         </button>
         <kbd
-          class="mr-1.5 rounded-sm border border-line bg-bg px-[5px] py-px text-meta leading-[1.5] text-ink-3 group-focus-within:hidden group-data-[value=true]:hidden hoverless:hidden"
+          class="mr-1.5 rounded-sm border border-line bg-bg px-[5px] py-px text-meta leading-[1.5] text-ink-3 group-focus-within/search:hidden group-data-[value=true]/search:hidden hoverless:hidden"
           aria-hidden="true"
         >
           /

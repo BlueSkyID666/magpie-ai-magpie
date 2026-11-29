@@ -137,10 +137,11 @@
   }
 }
 
-/* 顶栏高度：窄屏两行。滚动让位（scroll-pt）经由 var(--spacing-hdr) 引用。 */
+/* 顶栏高度：窄屏单行（品牌 + 搜索 + 主题）。滚动让位（scroll-pt）经由 var(--spacing-hdr) 引用，
+   JS 实测后仍会覆盖这个兜底值。 */
 @media (max-width: 640px) {
   :root {
-    --spacing-hdr: 91px;
+    --spacing-hdr: 54px;
   }
 }
 
