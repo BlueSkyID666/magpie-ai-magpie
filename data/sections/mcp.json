@@ -47,6 +47,11 @@
       "name": "MCP TypeScript SDK",
       "url": "https://github.com/modelcontextprotocol/typescript-sdk",
       "description": "官方 TypeScript SDK，用于实现 Server 与 Client。"
+    },
+    {
+      "name": "MCP Python SDK",
+      "url": "https://github.com/modelcontextprotocol/python-sdk",
+      "description": "官方 Python SDK，与社区项目 FastMCP 2.x 同源，用于实现 Server 与 Client。"
     }
   ]
 }

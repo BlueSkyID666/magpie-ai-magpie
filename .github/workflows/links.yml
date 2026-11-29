@@ -35,6 +35,8 @@ jobs:
         run: |
           set -o pipefail
           npm run check:links 2>&1 | tee links-report.txt
+      # 失败时把评论集中到第一个匹配 issue（单一追踪位），没有才新建。
+      # 历史上若产生过多个同名 issue，其余的由下方「通过时全部关闭」兜底回收。
       - name: 失败时开 issue（已存在则追加评论）
         if: steps.links.outcome == 'failure'
         env:
@@ -53,12 +55,13 @@ jobs:
           else
             gh issue create --title "外链巡检失败" --body-file issue-body.md
           fi
+      # 遍历关闭所有同名遗留 issue：只关第一个会让历史的重复追踪位永远挂着。
       - name: 通过时关闭遗留 issue
         if: steps.links.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          number=$(gh issue list --state open --search "外链巡检失败 in:title" --json number --jq '.[0].number // ""')
-          if [ -n "$number" ]; then
+          gh issue list --state open --search "外链巡检失败 in:title" --json number --jq '.[].number' |
+          while read -r number; do
             gh issue close "$number" --comment "巡检已通过，自动关闭。"
-          fi
+          done

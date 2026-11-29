@@ -31,6 +31,7 @@ const LINK = [
       <a class={LINK} href={repoUrl}>
         {repo}
       </a>
+      {/* LICENSE 直链写死了 main 分支：与仓库默认分支名耦合，默认分支改名需同步这里。 */}
       <a class={LINK} href={`${repoUrl}/blob/main/LICENSE`}>
         {license}
       </a>

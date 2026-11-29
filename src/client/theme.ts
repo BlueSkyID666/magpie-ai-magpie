@@ -17,7 +17,10 @@ export function initTheme(): void {
   const root = document.documentElement;
   const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
   const icons = [...document.querySelectorAll<SVGElement>("[data-theme-icon]")];
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  /* Head.astro 输出两条 theme-color（无 JS 时靠 media 查询兜底深色）；
+     换肤时两条都要改成当前生效色：浏览器取「匹配媒体查询的最后一条」，
+     只改第一条的话，「强制浅色 + 系统深色」时浏览器 UI 仍会取到深色那条。 */
+  const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
   const live = document.querySelector<HTMLElement>("[data-theme-live]");
   const mql = matchMedia("(prefers-color-scheme: dark)");
 
@@ -25,13 +28,13 @@ export function initTheme(): void {
   const mode = (): string => chosen() ?? "system";
   const effective = (): string => chosen() ?? (mql.matches ? "dark" : "light");
 
-  /* 档位文案只在 MODES 维护一份，按钮 aria-label 从这里取，避免两处漂移。 */
+  /* 档位文案只在 MODES 维护一份：按钮 aria-label 与兜底都从这里取，避免两处漂移。 */
   const labelOf = (id: string): string =>
-    MODES.find((entry) => entry.id === id)?.label ?? "跟随系统";
+    MODES.find((entry) => entry.id === id)?.label ?? MODES[0]!.label;
 
   const sync = (): void => {
     const theme = themeById(effective());
-    if (meta && theme.metaColor) meta.content = theme.metaColor;
+    if (theme.metaColor) for (const meta of metas) meta.content = theme.metaColor;
     const current = mode();
     if (toggle) toggle.setAttribute("aria-label", `切换主题（当前：${labelOf(current)}）`);
     for (const icon of icons) {

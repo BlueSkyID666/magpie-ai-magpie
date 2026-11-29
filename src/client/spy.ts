@@ -130,9 +130,15 @@ export function initSpy(): Spy {
   });
 
   addEventListener("scroll", frame, { passive: true });
-  addEventListener("resize", () => {
+  /* 拖拽窗口时 resize 逐事件触发，而 measure() 每次都要读 getComputedStyle（强制同步布局）：
+     并入 rafThrottle 每帧只量一次，scrollActiveIntoView(true) 顺延到同一帧。
+     注册顺序在 frame() 之前，一帧内仍是 measure → spy 的先读后写次序。 */
+  const reflow = rafThrottle(() => {
     measure();
     scrollActiveIntoView(true);
+  });
+  addEventListener("resize", () => {
+    reflow();
     frame();
   });
 

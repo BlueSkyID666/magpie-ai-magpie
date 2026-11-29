@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { loadProject } from "../lib/io.ts";
-import { normalizeUrl, validateData } from "../lib/schema.ts";
+import { displayWidth, normalizeUrl, validateData } from "../lib/schema.ts";
 import type { Project } from "../lib/types.ts";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -111,6 +111,8 @@ test("仓库真实数据通过校验", async () => {
   const report = validateData(await loadProject(root));
 
   assert.deepEqual(report.errors, []);
+  /* 0 警告也是被守护的纪律：警告只提示不失败，放任就会慢慢堆积 */
+  assert.deepEqual(report.warnings, []);
 });
 
 test("updated 必须是真实存在的日期", () => {
@@ -126,4 +128,18 @@ test("未知 meta 字段给出警告而非错误", () => {
   const report = validateData(project);
   assert.deepEqual(report.errors, []);
   assert.match(report.warnings.join("\n"), /未被识别的字段 "taglineTypo"/);
+});
+
+test("displayWidth：全角记 1、半角约 0.5", () => {
+  assert.equal(displayWidth("IDE 插件"), 4);
+  assert.equal(displayWidth("长".repeat(55)), 55);
+});
+
+test("分类描述显示宽度超限给出警告而非错误", () => {
+  const project = fixture();
+  project.sections.get("tools")!.description = "超".repeat(56);
+
+  const report = validateData(project);
+  assert.deepEqual(report.errors, []);
+  assert.match(report.warnings.join("\n"), /显示宽度/);
 });

@@ -38,7 +38,11 @@ export function collectUrls({ index, sections }: LooseSections): string[] {
   return urls;
 }
 
-/** 判断 URL 是否命中已知受限域名（含子域名）。 */
+/**
+ * 判断 URL 是否命中已知受限域名（含子域名）。
+ * 两侧的 www 前缀都归一：配置里写 www.canva.com 也能命中裸域 canva.com 的
+ * URL，反之亦然——否则链接换写法后「已知受限」分类会静默失效。
+ */
 export function isKnownRestricted(url: string, hosts: Iterable<string>): boolean {
   let hostname: string;
   try {
@@ -47,8 +51,10 @@ export function isKnownRestricted(url: string, hosts: Iterable<string>): boolean
     return false;
   }
 
+  const bareHost = hostname.replace(/^www\./, "");
   for (const host of hosts) {
-    if (hostname === host || hostname.endsWith(`.${host}`)) return true;
+    const bare = host.toLowerCase().replace(/^www\./, "");
+    if (bareHost === bare || bareHost.endsWith(`.${bare}`)) return true;
   }
   return false;
 }
@@ -59,6 +65,10 @@ export function isKnownRestricted(url: string, hosts: Iterable<string>): boolean
  * - blocked：反爬或限流，站点存在但拒绝脚本
  * - broken：404/410，链接失效
  * - error：网络错误、超时或 5xx 等
+ *
+ * 注意：3xx 归入 ok 是针对 fetch(redirect: "follow") 的调用方——重定向已在
+ * 底层跟随，最终响应通常不会是 3xx；分类函数本身按「3xx = 可访问」处理，
+ * 供未来改用 manual 重定向时复用，勿在此改动语义。
  */
 export function classifyStatus(status: number): LinkKind {
   if (status >= 200 && status < 400) return "ok";

@@ -43,9 +43,12 @@ export default function sitePostprocess(): AstroIntegration {
 
         /* 1) 相对化，并断言没有残留 */
         const pages = new Map<string, string>();
+        /* 各文件处理前的磁盘原文，第 4 步做 diff 时复用，省一次逐文件重读 IO */
+        const originals = new Map<string, string>();
         let rewritten = 0;
         for (const file of htmlFiles) {
           const raw = await readFile(file, "utf8");
+          originals.set(file, raw);
           const { html, count } = relativizeAssets(raw);
           const leftovers = findRootRelativeAssets(html);
           if (leftovers.length > 0) {
@@ -82,7 +85,9 @@ export default function sitePostprocess(): AstroIntegration {
           inlined.push(href);
         }
 
-        /* 只有确认没有别的页面引用时才删 chunk */
+        /* 只有确认没有别的页面引用时才删 chunk。注意这里只在 HTML 之间查引用；
+           若未来 JS 侧也会引用这些 CSS（例如 import 一段样式），需要同步覆盖，
+           否则会删掉仍被脚本依赖的文件。 */
         const others = [...pages.entries()].filter(([file]) => file !== file404);
         let removed = 0;
         for (const href of inlined) {
@@ -103,9 +108,9 @@ export default function sitePostprocess(): AstroIntegration {
           }
         }
 
-        /* 4) 写回（只写有变化的文件） */
+        /* 4) 写回（只写有变化的文件；原文取自第 1 步留存的内存副本，期间无其他写入方） */
         for (const [file, html] of pages) {
-          if (html !== (await readFile(file, "utf8"))) {
+          if (html !== originals.get(file)) {
             await writeFile(file, html);
           }
         }

@@ -1,7 +1,7 @@
 {
   "id": "ai-search",
   "title": "AI 搜索",
-  "description": "面向 AI 应用的搜索与抓取 API，以及带引用的答案引擎。",
+  "description": "面向 AI 的搜索与抓取 API，以及带引用的答案引擎；MCP 型检索与付费门槛见各自描述。",
   "items": [
     {
       "name": "Perplexity",
@@ -31,7 +31,7 @@
     {
       "name": "Firecrawl",
       "url": "https://www.firecrawl.dev/",
-      "description": "把网页抓取并转换为 Markdown 的 API，适合喂给 LLM。"
+      "description": "抓取网页并转换为 Markdown 的 API，适合喂给 LLM。"
     },
     {
       "name": "Kagi",
@@ -41,7 +41,7 @@
     {
       "name": "Context7",
       "url": "https://context7.com/",
-      "description": "为编程助手提供最新文档与代码示例的检索服务。"
+      "description": "为编程助手提供最新文档与代码示例的检索服务，可经 MCP Server 接入。"
     }
   ]
 }

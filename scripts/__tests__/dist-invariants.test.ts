@@ -31,84 +31,110 @@ function validFiles(extraIndex = ""): Record<string, string> {
   };
 }
 
-test("合格产物零错误", async () => {
+test("合格产物零错误", async (t) => {
   const dir = await fixture(validFiles());
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.deepEqual(errors, []);
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("根相对资源会失败", async () => {
+test("根相对资源会失败", async (t) => {
   const dir = await fixture(validFiles('<img src="/_astro/a.png">'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("根相对资源")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("引用不存在的文件会失败", async () => {
+test("引用不存在的文件会失败", async (t) => {
   const dir = await fixture(validFiles('<img src="./_astro/missing.png">'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("不存在")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("锚点没有对应 id 会失败", async () => {
+test("锚点没有对应 id 会失败", async (t) => {
   const dir = await fixture(validFiles('<a href="#nope">y</a>'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("#nope")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("重复 id 会失败", async () => {
+test("百分号编码的锚点按解码后比对", async (t) => {
+  const dir = await fixture(validFiles('<a href="#%E5%B7%A5%E5%85%B7">z</a><div id="工具"></div>'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { errors } = await checkDist(dir);
+  assert.deepEqual(errors, []);
+});
+
+test("重复 id 会失败", async (t) => {
   const dir = await fixture(validFiles('<div id="main"></div>'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("重复 id")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("嵌套页面按自身目录解析相对引用", async () => {
+test("嵌套页面按自身目录解析相对引用", async (t) => {
   const files = validFiles();
   files["sub/page.html"] =
     '<!doctype html><html><head><link rel="stylesheet" href="../_astro/a.css"></head><body></body></html>';
   const dir = await fixture(files);
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.deepEqual(errors, []);
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("生产模式要求 CSP meta", async () => {
+test("生产模式要求 CSP meta", async (t) => {
   const dir = await fixture(validFiles());
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir, { requireCsp: true });
   assert.ok(errors.some((e) => e.includes("缺少 CSP meta")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("404 缺少内联样式 / noindex 会失败", async () => {
+test("CSP 缺少内联脚本哈希会失败", async (t) => {
+  const files = validFiles(
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' 'sha256-AAAA'\"><script>inlineGuard()</script>"
+  );
+  const dir = await fixture(files);
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { errors } = await checkDist(dir, { requireCsp: true });
+  assert.ok(errors.some((e) => e.includes("CSP 缺少内联脚本的 sha256")));
+});
+
+test("index 超出灾难上限会失败", async (t) => {
+  /* 上限 1 MB，正常收录增长永远够不着，用超限 padding 直接触发 */
+  const padding = `<!-- ${"x".repeat(1024 * 1024)} -->`;
+  const dir = await fixture(validFiles(padding));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("超出灾难上限")));
+});
+
+test("404 缺少内联样式 / noindex 会失败", async (t) => {
   const files = validFiles();
   files["404.html"] = "<!doctype html><html><head></head><body>404</body></html>";
   const dir = await fixture(files);
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("内联 <style>")));
   assert.ok(errors.some((e) => e.includes("noindex")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("404 引用外链样式会失败", async () => {
+test("404 引用外链样式会失败", async (t) => {
   const files = validFiles();
   files["404.html"] =
     '<!doctype html><html><head><meta name="robots" content="noindex"><style>body{}</style><link rel="stylesheet" href="./_astro/a.css"></head><body></body></html>';
   const dir = await fixture(files);
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("外链样式")));
-  await rm(dir, { recursive: true, force: true });
 });
 
-test("404 内联样式引用外部资源会失败", async () => {
+test("404 内联样式引用外部资源会失败", async (t) => {
   const files = validFiles();
   files["404.html"] =
     '<!doctype html><html><head><meta name="robots" content="noindex"><style>body{background:url(./x.png)}</style></head><body>404</body></html>';
   const dir = await fixture(files);
+  t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
   assert.ok(errors.some((e) => e.includes("外部资源")));
-  await rm(dir, { recursive: true, force: true });
 });

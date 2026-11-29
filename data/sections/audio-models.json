@@ -31,12 +31,12 @@
     {
       "name": "Fish Audio",
       "url": "https://fish.audio/",
-      "description": "开源语音合成模型与托管服务，支持声音克隆。"
+      "description": "语音合成托管平台，底层开源权重为 fish-speech，支持声音克隆。"
     },
     {
       "name": "OpenAI Audio",
-      "url": "https://platform.openai.com/docs/guides/speech-to-text",
-      "description": "OpenAI 的语音合成与识别接口，覆盖实时对话与转写。"
+      "url": "https://platform.openai.com/docs/guides/audio",
+      "description": "OpenAI 的音频接口总览，覆盖语音合成、转写与实时对话。"
     },
     {
       "name": "Whisper",

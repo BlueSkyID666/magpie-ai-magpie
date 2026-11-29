@@ -46,7 +46,7 @@ export interface SectionIndex {
 export interface Project {
   meta: Meta;
   index: SectionIndex;
-  /** 分类 id → 文件路径 */
+  /** 分类 id → 文件路径。渲染端不消费，仅供校验/链接检查脚本定位源文件。 */
   files: Map<string, string>;
   /** 分类 id → 已解析内容 */
   sections: Map<string, Section>;

@@ -37,6 +37,11 @@
       "name": "Kiro",
       "url": "https://kiro.dev/",
       "description": "AWS 的 AI IDE，以规格驱动开发与任务拆解为特色。"
+    },
+    {
+      "name": "JetBrains AI",
+      "url": "https://www.jetbrains.com/ai/",
+      "description": "JetBrains 系 IDE 内置的 AI 能力总览，含 AI Assistant 与 Junie 编程 Agent。"
     }
   ]
 }

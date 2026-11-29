@@ -29,5 +29,12 @@ if (checkOnly) {
   process.exit(1);
 }
 
-await writeFile(readmePath, next);
+try {
+  await writeFile(readmePath, next);
+} catch (error) {
+  const reason = error instanceof Error ? error.message : String(error);
+  console.error(`✗ 写入 README.md 失败：${readmePath}（${reason}）`);
+  console.error("  常见原因：文件被占用、目录只读或权限不足。");
+  process.exit(1);
+}
 console.log(`✓ 已生成 README.md（${project.sections.size} 个分类）。`);

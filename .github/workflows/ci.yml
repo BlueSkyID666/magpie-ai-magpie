@@ -1,10 +1,9 @@
 name: ci
 
 on:
-  push:
-    branches: [main]
   pull_request:
-  # 被 pages.yml 复用为部署门禁。
+  # 被 pages.yml 复用为部署门禁；push 到 main 的检查由 pages.yml 触发时
+  # 以 workflow_call 方式执行，这里不再重复触发，避免 main 上每次提交跑两遍全量检查。
   workflow_call:
 
 permissions:

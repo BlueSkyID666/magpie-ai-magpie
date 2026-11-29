@@ -17,6 +17,9 @@ const homeHref = new URL(siteUrl(meta)).pathname;
 /* 分类入口：404 恰恰是“找不到东西”的时刻，给一条回去的路（纯静态，无脚本） */
 const project = loadSite();
 const categories = orderedSections({ index: project.index, sections: project.sections });
+/* 入口与「更多」兜底共用同一套类名：404 走独立 Tailwind 入口，类名须被 src/styles/404.css 的 @source 扫到 */
+const entryClass =
+  "inline-flex min-h-11 items-center rounded-btn border border-line-2 px-3 text-note text-ink-2 no-underline transition-colors hover:border-accent hover:text-accent focus-ring";
 
 const favicon =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8.5' fill='%230f1115'/%3E%3Cpath d='M10.2 21.2V11l5.8 5.8L21.8 11v10.2' fill='none' stroke='%23f4f4f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.4' cy='8.6' r='2' fill='%232dd4bf'/%3E%3C/svg%3E";
@@ -72,13 +75,16 @@ const favicon =
         aria-label="按分类浏览"
       >
         {categories.slice(0, 8).map((entry) => (
-          <a
-            class="inline-flex min-h-11 items-center rounded-btn border border-line-2 px-3 text-note text-ink-2 no-underline transition-colors hover:border-accent hover:text-accent focus-ring"
-            href={`${homeHref}#${entry.anchor}`}
-          >
+          <a class={entryClass} href={`${homeHref}#${entry.anchor}`}>
             {entry.title}
           </a>
         ))}
+        {/* 超过 8 个分类时补一条兜底出口，保证被截掉的分类仍有路可走 */}
+        {categories.length > 8 && (
+          <a class={entryClass} href={homeHref}>
+            更多分类见首页
+          </a>
+        )}
       </nav>
     </main>
   </body>

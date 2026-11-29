@@ -13,7 +13,7 @@
     "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
-  --color-bg: #fbfbfc;
+  --color-bg: #fbfbfc; /* 与 src/lib/theme.ts 的 metaColor（light）对应：改色必改两处 */
   --color-surface: #ffffff;
   --color-ink: #0b0c0e;
   --color-ink-2: #4a4f56;
@@ -28,7 +28,10 @@
   --color-field-line: #82888f;
   --color-hover: #f5f6f8;
   --color-accent: #0f766e;
-  --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
+  /* 柔和强调色：由 --color-accent 派生，浅/深主题自动跟随（同 --color-head 的思路）。
+     12% 是两套底色下的折中：原浅色为 #0f766e 10%、深色为 #23ab9c 14%——
+     深底上亮色需要略高配比才看得出光晕，统一 12% 后浅色略深、深色略柔，光晕观感等价。 */
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
   /* 首屏方格线色：浅色用浅灰，深色对齐 Astro Themes 的 #23262d */
   --color-grid-line: #e3e4e7;
   /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
@@ -72,6 +75,10 @@
   --spacing-hdr: 56px;
   --spacing-wrap: 1180px;
   --spacing-rail: 224px;
+  /* 行内栅格间距（row-link 的列间距）：原先写 calc(var(--spacing) * 4)，
+     借用的是 Tailwind 内置 token——随版本升级或 @theme 覆写会静默牵动行布局；
+     显式定义，断开这层隐式耦合。 */
+  --row-gap: 1rem;
 
   /* 单字块（首字母色块）：--h 由 .mg-h0..7 注入（CSP 禁内联 style，只能走类名）；
      fg/bg/border 的 s/l 按主题调，保证 8 档色相都 ≥4.5:1。 */
@@ -112,8 +119,12 @@
 /* 两套主题（浅/深）只换 token，工具类通过 var() 自动跟随。
    无 JS 时由系统偏好兜底（只覆盖「未显式设置主题」的根）。 */
 
+/* 深色调色板（一）：显式切换主题（data-theme=dark）用。
+   与下方 prefers-color-scheme 兜底块是同一份数据——改色必改两处，保持逐行一致。 */
 [data-theme="dark"] {
   color-scheme: dark;
+  /* --color-bg 与 src/lib/theme.ts 的 metaColor（dark）对应：改色必改两处
+     （下方系统偏好兜底里的同值副本也要同步）。 */
   --color-bg: #0a0a0c;
   --color-surface: #131316;
   --color-ink: #e6e8ec;
@@ -124,7 +135,6 @@
   --color-field-line: #5f666e;
   --color-hover: #1a1c20;
   --color-accent: #23ab9c;
-  --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
   --mark-fg-s: 46%;
   --mark-fg-l: 68%;
   --mark-bg-s: 24%;
@@ -134,6 +144,8 @@
   --color-grid-line: #23262d;
 }
 
+/* 深色调色板（二）：无 JS 时的系统偏好兜底，与上方 [data-theme="dark"] 是同一份数据
+   ——改色必改两处，保持逐行一致。 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
@@ -147,7 +159,6 @@
     --color-field-line: #5f666e;
     --color-hover: #1a1c20;
     --color-accent: #23ab9c;
-    --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
     --mark-fg-s: 46%;
     --mark-fg-l: 68%;
     --mark-bg-s: 24%;

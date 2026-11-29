@@ -50,8 +50,8 @@
     },
     {
       "name": "Lightricks LTX",
-      "url": "https://ltx.studio/",
-      "description": "开源权重视频模型，支持较快生成与本地部署。"
+      "url": "https://huggingface.co/Lightricks/LTX-Video",
+      "description": "开源权重视频模型，产品站为 ltx.studio，支持较快生成与本地部署。"
     },
     {
       "name": "腾讯 HunyuanVideo",

@@ -12,8 +12,21 @@ setDefaultResultOrder("ipv4first");
 const root = resolve(import.meta.dirname, "..");
 const strict = process.argv.includes("--strict");
 const showAll = process.argv.includes("--all");
-const CONCURRENCY = 8;
-const TIMEOUT_MS = 15_000;
+
+/** 将任意输入钳制到合法区间，非法值（NaN/越界）回落到默认值。 */
+function clamp(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+/* 并发与超时可由环境变量覆盖，便于本地调试与 CI 调参，不必改源码。 */
+const CONCURRENCY = clamp(Number(process.env.LINK_CHECK_CONCURRENCY ?? 8), 1, 32, 8);
+const TIMEOUT_MS = clamp(
+  Number(process.env.LINK_CHECK_TIMEOUT_MS ?? 15_000),
+  1_000,
+  60_000,
+  15_000
+);
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 MagpieLinkCheck/1.0";
 
@@ -93,6 +106,8 @@ async function check(url: string): Promise<LinkResult> {
       const kind = classifyStatus(status);
       if (kind === "error" && attempt === 0) {
         lastError = `HTTP ${status}`;
+        /* 与网络错误一致：重试前先退避，避免瞬时 5xx 连续两次打到同一故障。 */
+        await new Promise((done) => setTimeout(done, 500));
         continue;
       }
       return { url, status, kind, known: false };
@@ -116,7 +131,9 @@ async function worker(): Promise<void> {
     const index = cursor;
     cursor += 1;
     if (index >= urls.length) return;
-    results[index] = await check(urls[index]!);
+    const url = urls[index];
+    if (url === undefined) return;
+    results[index] = await check(url);
   }
 }
 

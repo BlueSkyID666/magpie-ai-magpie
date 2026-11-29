@@ -1,7 +1,7 @@
 {
   "id": "productivity",
   "title": "办公与通用 Agent",
-  "description": "面向日常工作的 AI 产品，以及可自主执行多步任务的通用 Agent。",
+  "description": "日常工作 AI 产品与通用 Agent；设计工具仅在 AI 深度集成时收录，生成模型见图像生成分类。",
   "items": [
     {
       "name": "NotebookLM",

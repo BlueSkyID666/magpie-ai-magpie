@@ -11,6 +11,9 @@ export default defineConfig({
      Astro 会注入 '/./_astro/…'，由 site-postprocess 相对化；该方案只对产物根目录的页面成立，
      新增子目录页面会被 site-postprocess 直接拒绝（见 base 的官方约束）。 */
   base: "./",
+  /* 显式固化与 directory 格式配套的 URL 形态：静态托管（含 GitHub Pages）按
+     目录索引解析 /foo，URL 不带尾斜杠；避免依赖默认值被大版本更改。 */
+  trailingSlash: "never",
   outDir: "dist",
   build: {
     /* site-postprocess 依赖目录格式：404.html 位于产物根、页面为 a/b/index.html */

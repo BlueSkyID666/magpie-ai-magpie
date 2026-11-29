@@ -37,6 +37,17 @@ test("状态码分类", () => {
   assert.equal(classifyStatus(0), "error");
 });
 
+test("状态码分类的边界值", () => {
+  /* ok 上界（399）与 broken 下界（404）之间按既有语义归 error：
+     blocked 只收明确的反爬清单（401/403/405/429），其余 4xx 不猜意图 */
+  assert.equal(classifyStatus(399), "ok");
+  assert.equal(classifyStatus(400), "error");
+  assert.equal(classifyStatus(418), "error");
+  assert.equal(classifyStatus(408), "error");
+  assert.equal(classifyStatus(599), "error");
+  assert.equal(classifyStatus(-1), "error");
+});
+
 test("已知受限域名匹配含子域名", () => {
   const hosts = ["platform.openai.com", "huggingface.co"];
 
@@ -44,6 +55,13 @@ test("已知受限域名匹配含子域名", () => {
   assert.equal(isKnownRestricted("https://cdn.huggingface.co/learn", hosts), true);
   assert.equal(isKnownRestricted("https://notopenai.com", hosts), false);
   assert.equal(isKnownRestricted("not a url", hosts), false);
+});
+
+test("已知受限域名两侧 www 前缀归一", () => {
+  /* 配置写 www 形态、URL 用裸域（或反之）都能命中 */
+  assert.equal(isKnownRestricted("https://canva.com/x", ["www.canva.com"]), true);
+  assert.equal(isKnownRestricted("https://www.canva.com/", ["canva.com"]), true);
+  assert.equal(isKnownRestricted("https://cdn.canva.com/", ["canva.com"]), true);
 });
 
 test("index / items 形状异常时安全跳过", () => {

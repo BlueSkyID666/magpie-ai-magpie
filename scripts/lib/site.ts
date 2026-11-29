@@ -20,13 +20,24 @@ export function escapeHtml(value: unknown): string {
 export function siteUrl(meta: { site?: string; repo: string }): string {
   const raw = meta.site?.trim();
   if (raw) {
-    const url = new URL(raw);
+    /* 本函数是多租户共享底座：即便调用方漏了前置校验，也不能把
+       SyntaxError 裸抛给上层，必须带上 site 原文定位问题。 */
+    let url: URL;
+    try {
+      url = new URL(raw);
+    } catch {
+      throw new Error(`siteUrl: meta.site 不是可解析的 URL（${raw}）`);
+    }
     if (!url.pathname.endsWith("/")) url.pathname = `${url.pathname}/`;
     url.search = "";
     url.hash = "";
     return url.href;
   }
+  /* repo 同样是共享底座的输入：缺斜杠时别生成 undefined 域名，报出原文便于定位。 */
   const [owner, name] = String(meta.repo).split("/");
+  if (!owner || !name) {
+    throw new Error(`siteUrl: meta.repo 不是 owner/name 形式（${String(meta.repo)}）`);
+  }
   return `https://${owner}.github.io/${name}/`;
 }
 
@@ -39,7 +50,13 @@ export function hostOf(url: string): string {
   }
 }
 
-/** 两级公共后缀：这些域名要保留三段。 */
+/**
+ * 两级公共后缀：这些域名要保留三段。
+ *
+ * 注意：这是保守的手工近似，不是完整 PSL（publicsuffix.org）。已覆盖数据里
+ * 出现的域名；新增类似 com.tw / co.in / gov.uk 的站点时需手动补充此清单，
+ * 否则站点列会被截成两级（如 `xxx.com.tw` 显示成 `com.tw`）。
+ */
 const MULTI_SUFFIX = new Set([
   "co.uk",
   "org.uk",
@@ -72,7 +89,9 @@ function hashOf(value: string): number {
   return hash >>> 0;
 }
 
-/** 色相档位数量，与 mechanics.css 里的 .mg-h* 工具类一一对应。 */
+/** 色相档位数量，与 mechanics.css 里的 @utility mg-h* 一一对应；
+ *  global.css 的 @source inline("mg-h0 … mg-h7") 登记清单也按这个数量列满
+ *  （`mg-h${hueOf()}` 拼出的类名扫描器看不到）——改一处必改另一处。 */
 const HUE_STEPS = 8;
 
 /**
@@ -117,8 +136,10 @@ export function fullSiteLabel(url: string): string {
 }
 
 /**
- * 列表「站点」列：多租户域名统一成 owner/repo；181px 放得下 25 字符，
+ * 列表「站点」列：多租户域名统一成 owner/repo。目标宽度 25 字符（181px 列宽），
  * 超长时压缩 owner（保留前几个字符 + 省略号），repo 名始终完整。
+ * 注意：owner 保留下限 4 字符，当 repo 本身极长（≥21 字符）时总宽仍可能到
+ * 26+ 字符——这是刻意取舍：压缩 repo 比超宽更有可读性，列布局允许轻微溢出。
  */
 export function labelOf(url: string): string {
   const full = fullSiteLabel(url);

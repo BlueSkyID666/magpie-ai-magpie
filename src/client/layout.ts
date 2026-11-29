@@ -18,7 +18,8 @@ export function initLayout(): void {
   };
 
   new ResizeObserver(sync).observe(hdr);
-  addEventListener("resize", sync, { passive: true });
+  /* 不再监听 window resize：视口尺寸变化最终都会体现为头部自身尺寸的变化，
+     ResizeObserver 已经覆盖；双监听只会在同一帧对同一元素重复测量。 */
   document.fonts?.ready.then(sync);
   sync();
 }

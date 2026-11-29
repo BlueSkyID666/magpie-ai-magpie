@@ -67,6 +67,16 @@ test("CSP 注入内联脚本与样式的 sha256", () => {
   assert.match(html, /style-src 'self' 'sha256-[^']+'/);
 });
 
+test("CSP 注入是幂等的：同一页面重复注入不产生重复哈希", () => {
+  const page = `${CSP_META}<style>a{}</style><script>x()</script>`;
+  const first = injectCspHashes(page);
+  const second = injectCspHashes(first.html);
+
+  /* 第二次注入数必须为 0：哈希已在，重复注入会让 CSP 逐次膨胀且字节不稳定 */
+  assert.equal(second.injected, 0);
+  assert.equal(second.html, first.html);
+});
+
 test("CSP 缺少目标指令时直接失败，不静默跳过", () => {
   const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'">';
   assert.throws(() => injectCspHashes(`${csp}<script>x()</script>`), /无法注入/);

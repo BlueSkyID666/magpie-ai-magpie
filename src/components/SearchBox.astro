@@ -34,11 +34,12 @@ const { count, class: className } = Astro.props;
   <label class="sr-only" for="q">
     搜索工具
   </label>
+  {/* 不挂 aria-controls="main"：结果是原地过滤，#main 不是 live region，
+      读屏不会因 aria-controls 播报任何变化；结果计数/空态已由 data-sr-status 播报。 */}
   <input
     data-search-input
     id="q"
     name="q"
-    aria-controls="main"
     class="h-full min-w-0 flex-1 appearance-none border-0 bg-transparent px-1.5 text-note text-ink outline-none caret-accent placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden max-[640px]:text-base forced:focus-visible:outline-2 forced:focus-visible:outline-[Highlight] forced:focus-visible:-outline-offset-3"
     type="search"
     placeholder={`搜索 ${count} 个工具…`}

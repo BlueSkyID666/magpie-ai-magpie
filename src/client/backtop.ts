@@ -15,8 +15,12 @@ export function initBackTop(): void {
 
   button.addEventListener("click", () => {
     scrollTo({ top: 0, behavior: reduceMotion.matches ? "instant" : "smooth" });
-    /* 回到顶部后按钮会隐藏，焦点不掉回 body：交给主内容（#main 带 tabindex="-1"）。 */
+    /* 回到顶部后按钮会隐藏，焦点不掉回 body：交给主内容（#main 带 tabindex="-1"）。
+       #main 缺失或聚焦失败时，兜底交给页首 Brand 链接。 */
     document.getElementById("main")?.focus({ preventScroll: true });
+    if (document.activeElement !== document.getElementById("main")) {
+      document.querySelector<HTMLAnchorElement>("header a[href]")?.focus({ preventScroll: true });
+    }
   });
 
   addEventListener("scroll", update, { passive: true });

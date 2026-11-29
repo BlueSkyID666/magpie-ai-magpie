@@ -13,6 +13,7 @@ test("多词 AND：顺序无关", () => {
   assert.equal(matches(haystack, tokenize("kimi agent")), true);
   assert.equal(matches(haystack, tokenize("agent kimi")), true);
   assert.equal(matches(haystack, tokenize("kimi 不存在")), false);
+  /* 空 query（tokenize 为空）恒匹配：UI 层靠「输入为空隐藏结果」来利用这一语义 */
   assert.equal(matches(haystack, []), true);
 });
 

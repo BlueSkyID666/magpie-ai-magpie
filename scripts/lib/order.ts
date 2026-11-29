@@ -15,7 +15,8 @@ export function orderedSections({
   sections: Map<string, Section>;
 }): OrderedSection[] {
   const slug = createSlugger();
-  const order: readonly unknown[] = Array.isArray(index?.sections) ? index.sections : [];
+  /* index.sections 的数组形状由 schema.ts 校验，这里只做 id 级防御，不重复判数组 */
+  const order: readonly unknown[] = index.sections;
   const entries: OrderedSection[] = [];
 
   for (const id of order) {
