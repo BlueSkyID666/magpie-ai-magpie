@@ -1,4 +1,6 @@
-# Dependabot：每月检查 GitHub Actions 版本，有更新自动提 PR。
+# Dependabot：每月检查 GitHub Actions 与 npm 依赖，有更新自动提 PR。
+# 分组只覆盖 minor/patch；major 单独成 PR，方便逐个人工判断破坏性变更。
+# 注：仓库里没有 `dependencies` 标签，故不配置 labels（不存在的标签会被静默忽略）。
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -8,9 +10,27 @@ updates:
     commit-message:
       prefix: "ci"
       include: "scope"
-    labels:
-      - "dependencies"
+    open-pull-requests-limit: 5
     groups:
       actions:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    open-pull-requests-limit: 5
+    groups:
+      npm:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

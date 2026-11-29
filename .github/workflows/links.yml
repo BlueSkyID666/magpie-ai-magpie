@@ -1,0 +1,64 @@
+name: links
+
+# 清单类项目的慢性病是外链腐坏。放进独立的低频工作流：
+# 不参与 push/PR 的 ci，失败不红灯，只开或追加 issue 提醒。
+on:
+  schedule:
+    - cron: "0 3 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: links
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # 不用 --strict：只有 404/410 这类确定性失效判失败；
+      # 反爬/地域限制交给 data/link-check.json 的白名单兜底，避免常驻噪声。
+      - id: links
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run check:links 2>&1 | tee links-report.txt
+      - name: 失败时开 issue（已存在则追加评论）
+        if: steps.links.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "外链巡检发现失效链接，请替换或移除对应条目。"
+            echo
+            echo '```'
+            tail -n 120 links-report.txt
+            echo '```'
+          } > issue-body.md
+          number=$(gh issue list --state open --search "外链巡检失败 in:title" --json number --jq '.[0].number // ""')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file issue-body.md
+          else
+            gh issue create --title "外链巡检失败" --body-file issue-body.md
+          fi
+      - name: 通过时关闭遗留 issue
+        if: steps.links.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh issue list --state open --search "外链巡检失败 in:title" --json number --jq '.[0].number // ""')
+          if [ -n "$number" ]; then
+            gh issue close "$number" --comment "巡检已通过，自动关闭。"
+          fi
