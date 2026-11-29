@@ -89,7 +89,9 @@ test("产物：主页面结构与安全基线", { skip: skipWithoutDist }, async
 test("产物：404 保持单文件且无外链样式", { skip: skipWithoutDist }, async () => {
   const html = await readFile(join(distDir, "404.html"), "utf8");
 
-  assert.ok(html.includes("这一页不在清单里。"));
+  /* 只断言结构，不锁死文案：404 的说明文字会随文案迭代调整。 */
+  assert.match(html, /<h1[^>]*>\s*404\s*<\/h1>/);
+  assert.ok(html.includes("回到清单"));
   assert.ok(html.includes("<style>"));
   assert.ok(!html.includes('rel="stylesheet"'));
 });
