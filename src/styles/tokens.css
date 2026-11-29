@@ -20,7 +20,7 @@
   --color-ink-3: #6b7078;
   --color-line: #dedfe4;
   --color-line-2: #c3c7ce;
-  --color-field-line: #767c85;
+  --color-field-line: #8a9099;
   --color-hover: #f5f6f8;
   --color-accent: #0f766e;
   --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
@@ -105,7 +105,7 @@
   --color-ink-3: #7f868e;
   --color-line: #2b2f36;
   --color-line-2: #3d424a;
-  --color-field-line: #6e757e;
+  --color-field-line: #666d76;
   --color-hover: #1a1c20;
   --color-accent: #23ab9c;
   --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
@@ -127,7 +127,7 @@
     --color-ink-3: #7f868e;
     --color-line: #2b2f36;
     --color-line-2: #3d424a;
-    --color-field-line: #6e757e;
+    --color-field-line: #666d76;
     --color-hover: #1a1c20;
     --color-accent: #23ab9c;
     --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
