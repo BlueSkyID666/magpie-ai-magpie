@@ -1,6 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { Meta, Project, Section, SectionIndex } from "./types.ts";
+import { isRecord } from "./guards.ts";
 
 /**
  * 读取并解析 JSON，出错时给出带路径的提示。
@@ -18,28 +19,45 @@ export async function readJson(file: string): Promise<unknown> {
 }
 
 /**
- * 加载 data/ 下的全部数据。只负责读取，不做校验。
+ * 加载 data/ 下的全部数据。只负责读取，不做完整校验。
  *
- * 这里的断言是刻意的：形状由 validateData 担当守卫，两个入口（build / 站点渲染）
- * 都会在消费数据前先校验；把校验逻辑塞进加载器只会让读取和判定纠缠在一起。
+ * `as Meta` 之类的断言曾把形状正确性完全押给 validateData；现在用 isRecord 做
+ * 最小形状收窄（对象才消费），保证即使新入口忘了先校验，也不会拿 null/数组
+ * 去取属性。字段级正确性仍由 validateData 担当守卫。
  */
 export async function loadProject(root: string): Promise<Project> {
   const dataDir = join(root, "data");
-  const meta = (await readJson(join(dataDir, "meta.json"))) as Meta;
-  const index = (await readJson(join(dataDir, "sections.json"))) as SectionIndex;
+
+  const read = async (file: string): Promise<Record<string, unknown>> => {
+    const value = await readJson(file);
+    if (!isRecord(value)) throw new Error(`${file}: 顶层必须是 JSON 对象`);
+    return value;
+  };
+
+  const meta = (await read(join(dataDir, "meta.json"))) as unknown as Meta;
+  const index = (await read(join(dataDir, "sections.json"))) as unknown as SectionIndex;
 
   const sectionDir = join(dataDir, "sections");
-  const names = (await readdir(sectionDir)).filter((name) => name.endsWith(".json"));
+  let names: string[];
+  try {
+    names = await readdir(sectionDir);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`读取分类目录失败：${sectionDir}（${reason}）`);
+  }
+
   const files = new Map(
-    names.map((name) => [name.slice(0, -".json".length), join(sectionDir, name)])
+    names
+      .filter((name) => name.endsWith(".json"))
+      .map((name) => [name.slice(0, -".json".length), join(sectionDir, name)])
   );
 
-  const order = Array.isArray(index?.sections) ? index.sections : [];
+  const order = Array.isArray(index.sections) ? index.sections : [];
   const sections = new Map<string, Section>();
   for (const id of order) {
     if (typeof id !== "string") continue;
     const file = files.get(id);
-    if (file) sections.set(id, (await readJson(file)) as Section);
+    if (file) sections.set(id, (await read(file)) as unknown as Section);
   }
 
   return { meta, index, files, sections };

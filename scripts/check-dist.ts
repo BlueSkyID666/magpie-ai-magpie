@@ -2,7 +2,9 @@
 import { resolve } from "node:path";
 import { checkDist } from "./lib/dist-invariants.ts";
 
-const outDir = resolve(import.meta.dirname, "..", "dist");
+/* 默认检查 dist；可传自定义目录（相对 cwd），便于 CI 复用同一脚本检查其他产物。 */
+const custom = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
+const outDir = custom ? resolve(custom) : resolve(import.meta.dirname, "..", "dist");
 const { errors, notes } = await checkDist(outDir, { requireCsp: true });
 
 for (const note of notes) console.log(`· ${note}`);

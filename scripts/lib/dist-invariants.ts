@@ -8,8 +8,9 @@ import {
 
 /** 列表行改为组件类后（2026-11-28）约 200 KB；上限留 10% 余量挡住回退。 */
 const INDEX_SIZE_BUDGET = 220 * 1024;
-/* 404 增加了 8 个分类入口（纯静态、零请求）；21 KB 仍远小于一次网络往返的代价。 */
-const NOT_FOUND_SIZE_BUDGET = 22 * 1024;
+/* 404 增加了 8 个分类入口 + 1 个「更多见首页」兜底链接（纯静态、零请求）；
+   24 KB 仍远小于一次网络往返的代价，超预算说明 404 被塞进了不该有的东西。 */
+const NOT_FOUND_SIZE_BUDGET = 24 * 1024;
 
 /** 产物契约的检查结果：errors 非空即构建失败，notes 只打印。 */
 export interface DistReport {
@@ -26,7 +27,13 @@ export async function checkDist(
   const errors: string[] = [];
   const notes: string[] = [];
 
-  const files = await collectHtml(outDir);
+  let files: string[];
+  try {
+    files = await collectHtml(outDir);
+  } catch (error) {
+    /* 目录不可读时中止：文件级契约与 404 检查都无法进行，宁可少报也不假通过 */
+    return { errors: [`扫描产物失败：${String(error)}`], notes };
+  }
   if (files.length === 0) {
     return { errors: [`${outDir} 下没有 HTML 文件`], notes };
   }
@@ -49,7 +56,9 @@ export async function checkDist(
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
     const idSet = new Set(ids);
     for (const match of html.matchAll(/href="#([^"]+)"/g)) {
-      if (!idSet.has(match[1])) {
+      /* 链接里的锚点可能被百分号编码（中文标题），比对前先解码；解码失败按原文比对。 */
+      const anchor = safeDecode(match[1] ?? "");
+      if (!idSet.has(anchor) && !idSet.has(match[1] ?? "")) {
         errors.push(`${rel}: 锚点 #${match[1]} 没有对应的 id`);
       }
     }
@@ -155,7 +164,13 @@ async function exists(target: string): Promise<boolean> {
 }
 
 async function collectHtml(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { withFileTypes: true });
+  let entries;
+  try {
+    entries = await readdir(dir, { withFileTypes: true });
+  } catch (error) {
+    /* 不可读的目录向上抛错：checkDist 会中止检查并报「扫描产物失败」 */
+    throw new Error(`collectHtml: 无法读取目录 ${dir}（${String(error)}）`);
+  }
   const files: string[] = [];
   for (const entry of entries) {
     const full = join(dir, entry.name);
@@ -168,8 +183,10 @@ async function collectHtml(dir: string): Promise<string[]> {
 /**
  * CSP 里的内联脚本/样式哈希必须与页面内容逐字节一致，否则浏览器会静默拦掉它们
  * （主题引导不执行 = 首屏闪白 + 主题不跟随）。
+ *
+ * 导出供测试与主题引导脚本做两端互通断言（见 __tests__/theme.test.ts）。
  */
-function checkCspHashes(html: string, rel: string, requireCsp: boolean): string[] {
+export function checkCspHashes(html: string, rel: string, requireCsp: boolean): string[] {
   const errors: string[] = [];
   const tag = html.match(/<meta[^>]*http-equiv="Content-Security-Policy"[^>]*>/)?.[0];
   if (!tag) {

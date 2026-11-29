@@ -18,8 +18,9 @@ if (report.errors.length > 0) {
   process.exit(1);
 }
 
+/* 校验已通过，schema 保证 items 是数组；这里只做统计，不再防御 */
 const items = [...project.sections.values()].reduce(
-  (total, section) => total + (Array.isArray(section?.items) ? section.items.length : 0),
+  (total, section) => total + section.items.length,
   0
 );
 console.log(

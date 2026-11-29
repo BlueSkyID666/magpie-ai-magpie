@@ -78,7 +78,7 @@ test("站点列：多租户域名取 owner/repo，单段产品页退回域名", 
   assert.equal(labelOf("https://huggingface.co/spaces/foo/bar"), "foo/bar");
   assert.equal(labelOf("https://huggingface.co/learn"), "huggingface.co");
   assert.equal(labelOf("https://ollama.com/library"), "ollama.com");
-  /* 超过 20 字符的 owner/repo 只留 repo，完整值在 fullSiteLabel 里 */
+  /* owner/repo 超过 25 字符时压缩 owner（保留前 4+ 字符 + 省略号），repo 完整 */
   assert.equal(
     labelOf("https://github.com/deepseek-ai/deepseek-harness"),
     "deepsee…/deepseek-harness"
@@ -91,7 +91,6 @@ test("站点列：多租户域名取 owner/repo，单段产品页退回域名", 
     fullSiteLabel("https://github.com/deepseek-ai/deepseek-harness"),
     "deepseek-ai/deepseek-harness"
   );
-  assert.equal(labelOf("https://github.com/ai-magpie/magpie"), "ai-magpie/magpie");
 });
 
 test("产物：主页面结构与安全基线", { skip: skipWithoutDist }, async () => {

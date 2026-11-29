@@ -34,6 +34,9 @@ export interface ValidationInput {
 /**
  * 归一化 URL，用于判重：忽略协议大小写、末尾斜杠与 fragment。
  * 只接受可解析的 https 链接。
+ *
+ * 返回 null 的两种原因（不可解析 / 非 https）由调用方统一表述为
+ * 「必须是可解析的 https 链接」；若要区分提示，可让本函数返回带原因的结果。
  */
 export function normalizeUrl(raw: string): string | null {
   let url: URL;

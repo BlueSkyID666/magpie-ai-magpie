@@ -59,6 +59,10 @@ export function isKnownRestricted(url: string, hosts: Iterable<string>): boolean
  * - blocked：反爬或限流，站点存在但拒绝脚本
  * - broken：404/410，链接失效
  * - error：网络错误、超时或 5xx 等
+ *
+ * 注意：3xx 归入 ok 是针对 fetch(redirect: "follow") 的调用方——重定向已在
+ * 底层跟随，最终响应通常不会是 3xx；分类函数本身按「3xx = 可访问」处理，
+ * 供未来改用 manual 重定向时复用，勿在此改动语义。
  */
 export function classifyStatus(status: number): LinkKind {
   if (status >= 200 && status < 400) return "ok";

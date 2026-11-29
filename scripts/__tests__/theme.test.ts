@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MODES, STORAGE_KEY, THEMES, nextMode, themeById } from "../../src/lib/theme.ts";
 import { themeBootScript } from "../../src/lib/theme-boot.ts";
+import { injectCspHashes } from "../../src/integrations/lib/html-assets.ts";
+import { checkCspHashes } from "../lib/dist-invariants.ts";
 
 test("注册表：只有浅色与深色两套", () => {
   assert.deepEqual(
@@ -50,4 +52,15 @@ test("引导脚本：含全部主题与存储键，且两次生成逐字节一�
     assert.ok(first.includes(theme.metaColor), `缺少 ${theme.id} 的 meta 颜色`);
   }
   assert.ok(first.includes('classList.add("js")'));
+});
+
+test("引导脚本注入页面后能通过 CSP 哈希校验（生产链路两端规则互通）", () => {
+  const csp =
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self'\">";
+  const page = `${csp}<script>${themeBootScript()}</script>`;
+  const { html, injected } = injectCspHashes(page);
+
+  assert.equal(injected, 1);
+  /* 若 theme-boot 输出与 checkCspHashes 的提取规则漂移，这里会出现「缺少 sha256」错误 */
+  assert.deepEqual(checkCspHashes(html, "index.html", true), []);
 });

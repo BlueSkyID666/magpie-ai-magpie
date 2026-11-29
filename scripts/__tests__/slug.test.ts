@@ -31,3 +31,12 @@ test("后缀与字面标题撞车时继续顺延", () => {
 test("全角字符先做 NFKC 归一", () => {
   assert.equal(slugify("ＡＢＣ　工具"), "abc-工具");
 });
+
+test("纯符号标题的 slug 兜底为 section 且可去重", () => {
+  assert.equal(slugify("!!!"), "");
+  const slug = createSlugger();
+  assert.equal(slug("!!!"), "section");
+  assert.equal(slug("!!!"), "section-1");
+  /* 与真实存在的 section 标题互不串号 */
+  assert.equal(slug("section"), "section-2");
+});
