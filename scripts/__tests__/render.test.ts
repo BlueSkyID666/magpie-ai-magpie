@@ -89,6 +89,30 @@ test("段首的块级结构标记被中和，不会变成标题/引用/列表", 
   }
 });
 
+test("段首带前导空格的块级标记同样被中和", () => {
+  /* CommonMark 允许标记前有 1-3 个空格，转义符要插在空白与标记之间 */
+  for (const [raw, expected] of [
+    [" - 不是列表", " \\- 不是列表"],
+    ["  > 不是引用", "  \\> 不是引用"],
+    ["  1. 不是列表", "  1\\. 不是列表"]
+  ] as const) {
+    const md = renderReadme({
+      ...project,
+      sections: new Map([["tools", { ...section, description: raw }]])
+    });
+    assert.ok(md.includes(expected), `段首「${raw}」应被中和`);
+  }
+});
+
+test("tagline 属块级正文：反引号代码段保持样式", () => {
+  const md = renderReadme({
+    ...project,
+    meta: { ...project.meta, tagline: "一份 `Magpie` 清单。" }
+  });
+
+  assert.ok(md.includes("> 一份 `Magpie` 清单。"));
+});
+
 test("空分类给出提示而非静默消失", () => {
   const empty = {
     ...project,

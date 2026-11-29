@@ -38,7 +38,11 @@ export function collectUrls({ index, sections }: LooseSections): string[] {
   return urls;
 }
 
-/** 判断 URL 是否命中已知受限域名（含子域名）。 */
+/**
+ * 判断 URL 是否命中已知受限域名（含子域名）。
+ * 两侧的 www 前缀都归一：配置里写 www.canva.com 也能命中裸域 canva.com 的
+ * URL，反之亦然——否则链接换写法后「已知受限」分类会静默失效。
+ */
 export function isKnownRestricted(url: string, hosts: Iterable<string>): boolean {
   let hostname: string;
   try {
@@ -47,8 +51,10 @@ export function isKnownRestricted(url: string, hosts: Iterable<string>): boolean
     return false;
   }
 
+  const bareHost = hostname.replace(/^www\./, "");
   for (const host of hosts) {
-    if (hostname === host || hostname.endsWith(`.${host}`)) return true;
+    const bare = host.toLowerCase().replace(/^www\./, "");
+    if (bareHost === bare || bareHost.endsWith(`.${bare}`)) return true;
   }
   return false;
 }

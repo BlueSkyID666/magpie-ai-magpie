@@ -100,12 +100,13 @@ test("CSP 缺少内联脚本哈希会失败", async (t) => {
   assert.ok(errors.some((e) => e.includes("CSP 缺少内联脚本的 sha256")));
 });
 
-test("index 超出体积预算会失败", async (t) => {
-  const padding = `<!-- ${"x".repeat(230 * 1024)} -->`;
+test("index 超出灾难上限会失败", async (t) => {
+  /* 上限 1 MB，正常收录增长永远够不着，用超限 padding 直接触发 */
+  const padding = `<!-- ${"x".repeat(1024 * 1024)} -->`;
   const dir = await fixture(validFiles(padding));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { errors } = await checkDist(dir);
-  assert.ok(errors.some((e) => e.includes("超出体积预算")));
+  assert.ok(errors.some((e) => e.includes("超出灾难上限")));
 });
 
 test("404 缺少内联样式 / noindex 会失败", async (t) => {

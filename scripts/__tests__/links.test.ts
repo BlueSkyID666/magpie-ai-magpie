@@ -57,6 +57,13 @@ test("已知受限域名匹配含子域名", () => {
   assert.equal(isKnownRestricted("not a url", hosts), false);
 });
 
+test("已知受限域名两侧 www 前缀归一", () => {
+  /* 配置写 www 形态、URL 用裸域（或反之）都能命中 */
+  assert.equal(isKnownRestricted("https://canva.com/x", ["www.canva.com"]), true);
+  assert.equal(isKnownRestricted("https://www.canva.com/", ["canva.com"]), true);
+  assert.equal(isKnownRestricted("https://cdn.canva.com/", ["canva.com"]), true);
+});
+
 test("index / items 形状异常时安全跳过", () => {
   assert.deepEqual(collectUrls({ index: {}, sections: new Map() }), []);
   assert.deepEqual(

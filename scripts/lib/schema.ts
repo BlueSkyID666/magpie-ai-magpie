@@ -22,6 +22,9 @@ const ITEM_FIELDS: readonly string[] = ["name", "url", "description"];
 const META_ALLOWED = new Set<string>([...META_FIELDS, "site", "updated", "seoDescription"]);
 const MAX_ITEM_NAME = 60;
 const MAX_ITEM_DESCRIPTION = 160;
+/* 分类描述的显示宽度上限：卡片头在页面上按单行排布，55 是桌面/手机
+   全视口单行的经验阈值（本日无头浏览器实测：50 宽单行、56 宽在 640px 折行）。 */
+const MAX_SECTION_DISPLAY = 55;
 
 /** 校验入口的输入：字段可能缺失或形状错误，files/sections 由加载器保证存在。 */
 export interface ValidationInput {
@@ -55,6 +58,20 @@ export function normalizeUrl(raw: string): string | null {
 function isRealDate(value: string): boolean {
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * 显示宽度估算：全角字符（中日韩文字与全角标点）记 1，其余约 0.5。
+ * 页面按显示宽度排版，按字符数限制会被拉丁字符稀释（同是 55 字符，
+ * 拉丁串远窄于中文串），宽度估才能对上「超长折行」的实际观感。
+ */
+const WIDE_CHAR =
+  /[\u1100-\u115f\u2e80-\u30ff\u3100-\u318f\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/u;
+
+export function displayWidth(text: string): number {
+  let width = 0;
+  for (const char of text) width += WIDE_CHAR.test(char) ? 1 : 0.5;
+  return width;
 }
 
 export function validateData({ meta, index, files, sections }: ValidationInput): Report {
@@ -142,7 +159,16 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
       }
     }
 
-    if (!isText(section.description)) errors.push(`${at} 缺少非空字段 "description"`);
+    if (!isText(section.description)) {
+      errors.push(`${at} 缺少非空字段 "description"`);
+    } else {
+      const width = displayWidth(section.description);
+      if (width > MAX_SECTION_DISPLAY) {
+        warnings.push(
+          `${at} 的分类描述显示宽度约 ${Math.round(width)}，超过 ${MAX_SECTION_DISPLAY}（卡片头按单行排布，超宽会折行）`
+        );
+      }
+    }
     if (section.intro !== undefined && !isText(section.intro)) {
       warnings.push(`${at} 的 "intro" 应为非空字符串，已忽略`);
     }

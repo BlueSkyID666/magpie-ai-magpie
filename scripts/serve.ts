@@ -22,6 +22,7 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".json": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".png": "image/png",
   ".ico": "image/x-icon"
 };
@@ -56,7 +57,7 @@ async function resolveFile(urlPath: string): Promise<string | null> {
   return info.isFile() ? filePath : null;
 }
 
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   /* 预览服务器只读：写方法一律 405，避免按 GET 语义误返回 200。 */
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" });
@@ -99,6 +100,11 @@ createServer(async (request, response) => {
       response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
     response.end("内部错误");
   }
-}).listen(port, host, () => {
-  console.log(`预览：http://${host === "0.0.0.0" ? "localhost" : host}:${port}/`);
+});
+
+/* PORT=0 是合法值（由系统随机分配端口）：打印实际监听端口，而不是无意义的 :0 */
+server.listen(port, host, () => {
+  const bound = server.address();
+  const shown = typeof bound === "object" && bound !== null ? bound.port : port;
+  console.log(`预览：http://${host === "0.0.0.0" ? "localhost" : host}:${shown}/`);
 });

@@ -6,8 +6,11 @@ import {
   findStylesheetLinks
 } from "../../src/integrations/lib/html-assets.ts";
 
-/** 列表行改为组件类后（2026-11-28）约 200 KB；上限留 10% 余量挡住回退。 */
-const INDEX_SIZE_BUDGET = 220 * 1024;
+/* index 的体积用「灾难上限」而非固定预算：清单只增不减，固定预算迟早误报
+   （2026-11-29 教训：220 KB 上限时实际已 216 KB）。1 MB 约为当前体积的
+   4.6 倍、按 ~1.2 KB/工具折合约 800 款工具，只有整段资源被内联、行渲染
+   翻倍这类事故才会触到；日常漂移靠 notes 里的实际体积保持可见。 */
+const INDEX_SIZE_CEILING = 1024 * 1024;
 /* 404 增加了 8 个分类入口 + 1 个「更多见首页」兜底链接（纯静态、零请求）；
    24 KB 仍远小于一次网络往返的代价，超预算说明 404 被塞进了不该有的东西。 */
 const NOT_FOUND_SIZE_BUDGET = 24 * 1024;
@@ -71,9 +74,11 @@ export async function checkDist(
 
     if (rel === "index.html") {
       const size = Buffer.byteLength(html);
-      notes.push(`index.html ${(size / 1024).toFixed(1)} KB / 预算 ${INDEX_SIZE_BUDGET / 1024} KB`);
-      if (size > INDEX_SIZE_BUDGET) {
-        errors.push(`${rel}: ${size} 字节超出体积预算 ${INDEX_SIZE_BUDGET}`);
+      notes.push(
+        `index.html ${(size / 1024).toFixed(1)} KB / 灾难上限 ${INDEX_SIZE_CEILING / 1024} KB`
+      );
+      if (size > INDEX_SIZE_CEILING) {
+        errors.push(`${rel}: ${size} 字节超出灾难上限 ${INDEX_SIZE_CEILING}`);
       }
     }
   }

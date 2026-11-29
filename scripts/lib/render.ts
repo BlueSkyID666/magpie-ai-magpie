@@ -21,13 +21,16 @@ function escapeProse(text: string): string {
 
 /**
  * 独立段落的转义：在 escapeProse 之上，额外中和段首的块级结构标记
- * （标题 `#`、引用 `>`、列表 `-`/`+`/`*`/`1.`），防止描述被解析成标题或列表项。
+ * （标题 `#`、引用 `>`、列表 `-`/`+`/`*`/`1.`，含带少量前导空格的形态——
+ * CommonMark 允许标记前有 1-3 个空格），防止描述被解析成标题或列表项。
  * 转义后的字符在 Markdown 里仍按原字面渲染，不影响正常文案。
  */
 function escapeParagraph(text: string): string {
   const escaped = escapeProse(text);
-  if (/^[>*#+-]/.test(escaped)) return `\\${escaped}`;
-  if (/^\d+\./.test(escaped)) return escaped.replace(".", "\\.");
+  const start = escaped.length - escaped.trimStart().length;
+  const body = escaped.slice(start);
+  if (/^[>*#+-]/.test(body)) return `${escaped.slice(0, start)}\\${body}`;
+  if (/^\d+\./.test(body)) return `${escaped.slice(0, start)}${body.replace(".", "\\.")}`;
   return escaped;
 }
 
@@ -66,7 +69,7 @@ export interface RenderInput {
 export function renderReadme({ meta, index, sections }: RenderInput): string {
   const entries = orderedSections({ index, sections });
 
-  const blocks = [GENERATED_NOTE, `# ${meta.title}`, `> ${escapeText(meta.tagline)}`];
+  const blocks = [GENERATED_NOTE, `# ${meta.title}`, `> ${escapeProse(meta.tagline)}`];
   if (meta.site) blocks.push(`**[在线浏览](${escapeUrl(meta.site)})**`);
   if (meta.description) blocks.push(escapeParagraph(meta.description));
 
