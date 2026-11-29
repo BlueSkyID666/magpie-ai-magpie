@@ -120,18 +120,6 @@ html:not(.js) [data-theme-switch] {
   display: none;
 }
 
-/* 主题面板：原生 popover 的默认背板太抢眼，换透明的（点外部仍可关闭）。 */
-#theme-menu::backdrop {
-  background: transparent;
-}
-
-/* 不支持 popover 的浏览器：隐藏下拉触发键，二态切换仍然可用。 */
-@supports not selector(:popover-open) {
-  [data-theme-menu] {
-    display: none;
-  }
-}
-
 /* ==========================================================================
    文档级机制：滚动行为、滚动条、iOS 字号膨胀、锚点补偿。
    这些不属于任何组件，不该以工具类的形式挂在 <html> 的 class 上。

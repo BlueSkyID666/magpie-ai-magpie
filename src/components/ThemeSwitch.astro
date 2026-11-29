@@ -1,9 +1,7 @@
 ---
-import { THEMES } from "../lib/theme.js";
-
 /**
- * 主题控件：主按钮二态切换（浅 ↔ 深），下拉面板选四套主题或跟随系统。
- * 面板开合交给原生 popover（popovertarget），不需要 JS 参与。
+ * 主题控件：单个按钮在浅色 / 深色之间切换。
+ * 没手动选过时跟随系统（CSS 的 prefers-color-scheme + theme-boot 兜底）。
  */
 ---
 
@@ -13,6 +11,7 @@ import { THEMES } from "../lib/theme.js";
     data-theme-toggle
     type="button"
     aria-label="切换主题"
+    aria-pressed="false"
   >
     <svg
       class="size-[15px]"
@@ -45,45 +44,4 @@ import { THEMES } from "../lib/theme.js";
       />
     </svg>
   </button>
-  <button
-    class="relative -ml-1.5 grid size-5 place-items-center rounded-sm text-ink-3 transition-colors duration-150 hover:text-ink focus-ring"
-    data-theme-menu
-    type="button"
-    popovertarget="theme-menu"
-    aria-label="选择主题"
-    aria-expanded="false"
-  >
-    <svg
-      class="size-[9px]"
-      viewBox="0 0 10 10"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.4"
-      aria-hidden="true"
-    >
-      <path d="M2 3.8 5 6.8l3-3" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  </button>
-  <div
-    class="fixed inset-auto top-[calc(var(--spacing-hdr)+10px)] right-5 m-0 w-44 overflow-visible rounded-card border border-line bg-surface p-1 shadow-[0_10px_30px_rgb(0_0_0/0.14)]"
-    id="theme-menu"
-    popover
-    data-theme-menu-panel
-    role="group"
-    aria-label="主题选择"
-  >
-    <p class="px-2.5 pt-1 pb-1.5 font-mono text-meta tracking-[0.12em] text-ink-3 uppercase">
-      主题
-    </p>
-    {THEMES.map((theme) => (
-      <button
-        class="block w-full rounded-[6px] px-2.5 py-1.5 text-left text-note text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-ink data-[active=true]:bg-accent/9 data-[active=true]:text-ink focus-ring"
-        data-theme-option={theme.id ?? "auto"}
-        type="button"
-        aria-pressed="false"
-      >
-        {theme.label}
-      </button>
-    ))}
-  </div>
 </div>

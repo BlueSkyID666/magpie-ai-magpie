@@ -14,25 +14,19 @@
 
 /** @type {Theme[]} */
 export const THEMES = [
-  { id: null, label: "跟随系统", metaColor: null, dark: null },
   { id: "light", label: "浅色", metaColor: "#fbfbfc", dark: false },
-  { id: "paper", label: "纸色", metaColor: "#f8f3e9", dark: false },
-  { id: "dark", label: "深色", metaColor: "#0a0a0c", dark: true },
-  { id: "midnight", label: "夜色", metaColor: "#070c18", dark: true }
+  { id: "dark", label: "深色", metaColor: "#0a0a0c", dark: true }
 ];
 
 export const STORAGE_KEY = "magpie-theme";
 
-/** 二态切换：浅色系 → 深色系，深色系 → 浅色。 */
-/** @type {Record<string, string>} */
-const TOGGLE = { light: "dark", paper: "dark", dark: "light", midnight: "light" };
-
 /**
+ * 二态切换：深色 → 浅色，其余一律回深色。
  * @param {string} id
  * @returns {string}
  */
 export function toggleTarget(id) {
-  return TOGGLE[id] ?? "dark";
+  return id === "dark" ? "light" : "dark";
 }
 
 /**
