@@ -26,3 +26,6 @@ docs/
 
 # Astro 生成的类型目录
 .astro/
+
+# 本地调试产物
+.tmp/

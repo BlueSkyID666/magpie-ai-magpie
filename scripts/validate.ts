@@ -23,5 +23,5 @@ const items = [...project.sections.values()].reduce(
   0
 );
 console.log(
-  `✓ 数据校验通过：${project.sections.size} 个章节，${items} 个条目，${report.warnings.length} 个警告。`
+  `✓ 数据校验通过：${project.sections.size} 个分类，${items} 个工具，${report.warnings.length} 个警告。`
 );

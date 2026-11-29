@@ -43,14 +43,14 @@ export function highlightRanges(text: string, tokens: string[]): Range[] {
   return merged;
 }
 
-/** 条目内可高亮的一段文本（名称 / 描述 / 站点）。 */
+/** 工具内可高亮的一段文本（名称 / 描述 / 站点）。 */
 interface Part {
   el: HTMLElement;
   text: string;
   marked: boolean;
 }
 
-/** 一个条目在过滤状态机里的全部状态。 */
+/** 一个工具在过滤状态机里的全部状态。 */
 interface RowState {
   li: HTMLElement;
   secId: string;
@@ -86,9 +86,6 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
   const sections = $$<HTMLElement>("section[data-sec]");
   const sectionById = new Map<string, HTMLElement>(
     sections.map((sec) => [sec.dataset.sec ?? "", sec])
-  );
-  const totalById = new Map<string, HTMLElement | null>(
-    sections.map((sec) => [sec.dataset.sec ?? "", sec.querySelector<HTMLElement>("[data-total]")])
   );
 
   const titleById = new Map<string, { el: HTMLElement; text: string; marked: boolean }>();
@@ -199,12 +196,12 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
     const filtering = raw !== "";
     for (const [id, sec] of sectionById) {
       const count = counts.get(id) ?? 0;
-      /* 只有搜索时才隐藏不匹配的章节：空章节在未搜索时要留着，
+      /* 只有搜索时才隐藏不匹配的分类：空分类在未搜索时要留着，
          否则 SectionCard 里「这一节暂时空着」的提示永远不会出现。 */
       const hide = filtering && count === 0;
       if (sec.hidden !== hide) sec.hidden = hide;
       if (!hide) shownSections += 1;
-      /* 命中来自章节名（如搜「语音」出来 Suno）时，把标题也标出来，给结果一个可解释的高亮 */
+      /* 命中来自分类名（如搜「语音」出来 Suno）时，把标题也标出来，给结果一个可解释的高亮 */
       const title = titleById.get(id);
       if (title) {
         if (title.marked) {
@@ -215,16 +212,11 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
           if (paintInto(title.el, title.text, tokens)) title.marked = true;
         }
       }
-      const node = totalById.get(id);
-      if (node) {
-        const next = filtering ? String(count) : (node.getAttribute("data-total") ?? "");
-        if (node.textContent !== next) node.textContent = next;
-      }
     }
 
     for (const [id, link] of railById) {
       const count = counts.get(id) ?? 0;
-      /* 命中 0 条的章节被隐藏：链接要一并退出 Tab 序列，pointer-events 管不到键盘。 */
+      /* 命中 0 个工具的分类被隐藏：链接要一并退出 Tab 序列，pointer-events 管不到键盘。 */
       const disabled = filtering && count === 0;
       setState(link, "empty", disabled);
       if (disabled) {
@@ -238,13 +230,13 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
       if (badge) badge.textContent = filtering ? String(count) : (badge.dataset.all ?? "");
     }
 
-    onInfo(raw ? `匹配 ${shownRows} 个条目 · ${shownSections} 个章节` : "");
+    onInfo(raw ? `匹配 ${shownRows} 个工具 · ${shownSections} 个分类` : "");
 
     if (mobileCount) {
-      /* 0 条结果交给空态卡片说，计数行不再重复报一次 */
+      /* 0 个结果交给空态卡片说，计数行不再重复报一次 */
       const showCount = filtering && shownRows > 0;
       mobileCount.hidden = !showCount;
-      mobileCount.textContent = showCount ? `${shownRows} 条结果 · ${shownSections} 个章节` : "";
+      mobileCount.textContent = showCount ? `${shownRows} 个工具 · ${shownSections} 个分类` : "";
     }
 
     if (empty) empty.hidden = !(filtering && shownRows === 0);
@@ -263,8 +255,8 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
     announceTimer = setTimeout(() => {
       if (!status) return;
       status.textContent = raw
-        ? `匹配 ${shownRows} 个条目，${shownSections} 个章节${shownRows ? "" : "，按 Esc 清空搜索"}`
-        : `显示全部 ${rowState.length} 个条目`;
+        ? `匹配 ${shownRows} 个工具，${shownSections} 个分类${shownRows ? "" : "，按 Esc 清空搜索"}`
+        : `显示全部 ${rowState.length} 个工具`;
     }, 320);
 
     /* 从列表深处开始搜索时，文档骤缩会把滚动位置夹到末尾；

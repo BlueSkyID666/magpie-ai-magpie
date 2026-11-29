@@ -30,4 +30,4 @@ if (checkOnly) {
 }
 
 await writeFile(readmePath, next);
-console.log(`✓ 已生成 README.md（${project.sections.size} 个章节）。`);
+console.log(`✓ 已生成 README.md（${project.sections.size} 个分类）。`);

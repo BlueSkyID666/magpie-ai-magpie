@@ -25,15 +25,15 @@ const SEC = [
   "[&:not(:first-of-type)]:mt-8 print:border-0"
 ].join(" ");
 const SEC_H = [
-  "flex items-baseline gap-x-4 border-b border-line bg-head px-5 pt-[6px] pb-3.5",
+  "flex items-baseline gap-x-4 border-b border-line bg-head px-5 py-2",
   "print:break-after-avoid",
   "max-[860px]:flex-wrap max-[860px]:gap-y-1.5",
-  "max-[640px]:px-4 max-[640px]:pt-3.5 max-[640px]:pb-[13px]"
+  "max-[640px]:px-4 max-[640px]:py-3.5"
 ].join(" ");
 const SEC_D = [
-  "ml-auto min-w-0 basis-auto text-note leading-[1.6] text-ink-2",
+  "ml-auto min-w-0 basis-auto text-note leading-5 text-ink-2",
   "[text-wrap:pretty] [text-spacing-trim:space-first]",
-  "max-[860px]:basis-full max-[860px]:ml-0 max-[860px]:text-left max-[640px]:text-[12.5px]"
+  "max-[860px]:basis-full max-[860px]:ml-0 max-[860px]:text-left"
 ].join(" ");
 ---
 
@@ -45,25 +45,19 @@ const SEC_D = [
 >
   <header class={SEC_H}>
     <div class="flex flex-none items-baseline gap-4 max-[860px]:gap-3">
-      <div class="flex items-baseline gap-2">
-        <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]" id={`${section.anchor}-title`}>
-          {section.title}
-        </h2>
-        <span class="font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]">
-          <span data-total={section.items.length}>{section.items.length}</span>
-          <span class="sr-only">&nbsp;个条目</span>
-        </span>
-      </div>
+      <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]" id={`${section.anchor}-title`}>
+        {section.title}
+      </h2>
     </div>
     <p class={SEC_D}>{section.description}</p>
   </header>
   {typeof section.intro === "string" && section.intro.trim() !== "" && (
-    <p class="m-0 border-b border-line px-5 py-2.5 text-note leading-[1.6] text-ink-2 [text-wrap:pretty] max-[640px]:px-4">
+    <p class="m-0 border-b border-line px-5 py-2.5 text-note text-ink-2 [text-wrap:pretty] max-[640px]:px-4">
       {section.intro}
     </p>
   )}
   {section.items.length === 0 ? (
-    <p class="m-0 px-5 pt-7 pb-[30px] text-note text-ink-3 max-[640px]:px-4">
+    <p class="m-0 px-5 pt-7 pb-8 text-note text-ink-3 max-[640px]:px-4">
       这一节暂时空着，下个版本补上。发现好工具可以
       <a
         class="text-ink-2 underline decoration-line-2 underline-offset-2 hover:text-accent"

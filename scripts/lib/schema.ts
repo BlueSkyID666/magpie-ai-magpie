@@ -94,16 +94,16 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
   order.forEach((id, position) => {
     if (!isText(id) || !ID_PATTERN.test(id)) {
       errors.push(
-        `data/sections.json 第 ${position + 1} 项不是合法 id（小写字母、数字、连字符）：${JSON.stringify(id)}`
+        `data/sections.json 第 ${position + 1} 个分类的 id 不合法（小写字母、数字、连字符）：${JSON.stringify(id)}`
       );
       return;
     }
-    if (ids.has(id)) errors.push(`data/sections.json 重复引用 id "${id}"`);
+    if (ids.has(id)) errors.push(`data/sections.json 重复引用分类 id "${id}"`);
     ids.add(id);
   });
 
   for (const id of files.keys()) {
-    if (!ids.has(id)) errors.push(`data/sections/${id}.json 未被 data/sections.json 引用`);
+    if (!ids.has(id)) errors.push(`分类文件 data/sections/${id}.json 未被 data/sections.json 引用`);
   }
 
   const titles = new Map<string, string>();
@@ -114,7 +114,7 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
     const at = `data/sections/${id}.json`;
 
     if (!section) {
-      errors.push(`缺少文件 ${at}`);
+      errors.push(`缺少分类文件 ${at}`);
       continue;
     }
     if (!isRecord(section)) {
@@ -130,7 +130,7 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
     } else {
       const title = section.title.trim();
       if (titles.has(title)) {
-        errors.push(`章节标题重复："${title}"（${titles.get(title)} 与 ${at}）`);
+        errors.push(`分类标题重复："${title}"（${titles.get(title)} 与 ${at}）`);
       } else {
         titles.set(title, at);
       }
@@ -154,10 +154,10 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
       errors.push(`${at} 的 "items" 必须是数组`);
       continue;
     }
-    if (section.items.length === 0) warnings.push(`${at} 没有条目`);
+    if (section.items.length === 0) warnings.push(`${at} 没有工具`);
 
     section.items.forEach((item: unknown, position: number) => {
-      const where = `${at} items[${position}]`;
+      const where = `${at} 第 ${position + 1} 个工具`;
       if (!isRecord(item)) {
         errors.push(`${where} 必须是对象`);
         return;

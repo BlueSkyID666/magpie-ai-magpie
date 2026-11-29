@@ -58,25 +58,25 @@ test("非 https 链接报错", () => {
   assert.match(validateData(project).errors.join("\n"), /https/);
 });
 
-test("章节 id 与文件名不一致报错", () => {
+test("分类 id 与文件名不一致报错", () => {
   const project = fixture();
   project.sections.get("tools")!.id = "other";
 
   assert.match(validateData(project).errors.join("\n"), /"id" 必须为 "tools"/);
 });
 
-test("未被引用的章节文件报错", () => {
+test("未被引用的分类文件报错", () => {
   const project = fixture();
   project.files.set("orphan", "data/sections/orphan.json");
 
   assert.match(validateData(project).errors.join("\n"), /未被 data\/sections\.json 引用/);
 });
 
-test("引用了不存在的章节文件报错", () => {
+test("引用了不存在的分类文件报错", () => {
   const project = fixture();
   project.index.sections.push("ghost");
 
-  assert.match(validateData(project).errors.join("\n"), /缺少文件/);
+  assert.match(validateData(project).errors.join("\n"), /缺少分类文件/);
 });
 
 test("描述过长给出警告而非错误", () => {
@@ -93,7 +93,7 @@ test("空 items 给出警告", () => {
   project.sections.get("tools")!.items = [];
 
   const report = validateData(project);
-  assert.match(report.warnings.join("\n"), /没有条目/);
+  assert.match(report.warnings.join("\n"), /没有工具/);
 });
 
 test("meta.site 非法时报错", () => {

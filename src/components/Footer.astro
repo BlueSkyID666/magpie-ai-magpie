@@ -7,11 +7,9 @@ interface Props {
   repoUrl: string;
   repo: string;
   license: string;
-  sectionCount: number;
-  count: number;
 }
 
-const { siteName, tagline, repoUrl, repo, license, sectionCount, count } = Astro.props;
+const { siteName, tagline, repoUrl, repo, license } = Astro.props;
 
 const LINK = [
   "relative border-b border-line-2 pb-px no-underline text-ink-2 transition-colors duration-150",
@@ -27,7 +25,7 @@ const LINK = [
         <LogoMark class="size-4" />
         <span translate="no">{siteName}</span>
       </div>
-      <p class="mt-2.5 max-w-[34em] leading-[1.65] text-ink-2">{tagline}</p>
+      <p class="mt-2.5 max-w-[34em] text-ink-2">{tagline}</p>
     </div>
     <nav class="flex flex-wrap gap-4 font-mono text-meta" aria-label="相关链接">
       <a class={LINK} href={repoUrl}>
@@ -37,9 +35,5 @@ const LINK = [
         {license}
       </a>
     </nav>
-    <div class="col-span-full flex flex-wrap gap-4 font-mono text-meta [font-variant-numeric:tabular-nums]">
-      <span>{sectionCount} 个章节</span>
-      <span>{count} 个条目</span>
-    </div>
   </div>
 </footer>

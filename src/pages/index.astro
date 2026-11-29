@@ -34,7 +34,7 @@ const updatedLabel = meta.updated
     )
   : null;
 
-/* 结构化数据：站点 + 章节列表（搜索不可寻址，故不声明 SearchAction） */
+/* 结构化数据：站点 + 分类列表（搜索不可寻址，故不声明 SearchAction） */
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -79,7 +79,7 @@ const jsonLd = JSON.stringify({
 
   <div
     data-list-wrap
-    class="group page-wrap grid grid-cols-[var(--spacing-rail)_minmax(0,1fr)] items-start gap-x-10 gap-y-6 pt-10 pb-24 max-[1180px]:grid-cols-1 data-[empty=true]:grid-cols-1 max-[1180px]:pt-0 max-[640px]:pb-16 print:block landscape-short:pt-4"
+    class="group page-wrap grid grid-cols-[var(--spacing-rail)_minmax(0,1fr)] items-start gap-x-10 gap-y-6 pt-8 pb-24 max-[1180px]:grid-cols-1 data-[empty=true]:grid-cols-1 max-[1180px]:pt-0 max-[640px]:pb-16 print:block landscape-short:pt-4"
   >
     <Rail
       entries={entries.map((s) => ({ anchor: s.anchor, title: s.title, count: s.items.length }))}
@@ -97,32 +97,58 @@ const jsonLd = JSON.stringify({
         data-mobile-count
         hidden
       ></p>
-      <div class="mx-auto w-full max-w-[34rem] px-5 pt-10 pb-16" data-empty-state hidden>
-        <div class="rounded-card border border-line bg-surface px-6 py-8 text-center [box-shadow:var(--shadow-card)]">
-          <p class="m-0 text-lead text-ink-2">
-            没有匹配「
-            <span class="font-semibold text-ink [overflow-wrap:anywhere]" data-empty-query></span>
-            」的条目
-          </p>
-          <p class="mt-2 text-note text-ink-3">换个关键词，或从这些分类开始：</p>
-          <div class="mt-4 flex flex-wrap justify-center gap-2">
+      <div class="mx-auto w-full max-w-[32rem] px-5 pt-8 pb-16" data-empty-state hidden>
+        <div class="rounded-card border border-line bg-surface px-6 pt-8 pb-6 [box-shadow:var(--shadow-card)]">
+          <div class="flex flex-col items-center text-center">
+            <span
+              class="grid size-11 place-items-center rounded-full bg-accent-soft text-accent"
+              aria-hidden="true"
+            >
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                <path d="m15.4 15.4 4.1 4.1" stroke-linecap="round"></path>
+                <path d="M8 9.4h5" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <p class="m-0 mt-4 text-lead font-semibold text-ink">
+              没有找到「<span class="[overflow-wrap:anywhere]" data-empty-query></span>」
+            </p>
+            <p class="m-0 mt-1 text-note text-ink-3">换个关键词，或从下面这些分类开始：</p>
+          </div>
+
+          <div class="mt-5 grid grid-cols-2 gap-1">
             {entries.slice(0, 6).map((entry) => (
               <button
-                class="inline-flex min-h-11 items-center rounded-full border border-line-2 bg-surface px-4 text-note text-ink-2 transition-colors duration-150 hover:border-accent hover:text-accent active:bg-accent/9 focus-ring"
+                class="group flex min-h-11 items-center justify-between gap-2 rounded-btn px-3 text-left text-note text-ink-2 transition-colors duration-150 hover:bg-hover hover:text-accent active:bg-accent/9 focus-ring"
                 data-empty-suggest={entry.title}
                 type="button"
               >
-                {entry.title}
+                <span class="truncate">{entry.title}</span>
+                <span
+                  class="text-ink-3 transition-colors duration-150 group-hover:text-accent"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
               </button>
             ))}
           </div>
-          <button
-            class="mt-5 inline-flex min-h-11 items-center justify-center rounded-btn border border-field-line bg-surface px-5 text-row font-medium text-ink transition-[border-color,color,background-color] duration-150 hover:border-accent hover:text-accent hover:bg-hover active:scale-[0.97] active:duration-[60ms] no-tap-highlight focus-ring"
-            data-empty-clear
-            type="button"
-          >
-            清空搜索
-          </button>
+
+          <div class="mt-4 flex justify-center border-t border-line pt-4">
+            <button
+              class="inline-flex min-h-11 items-center justify-center rounded-btn border border-field-line bg-surface px-5 text-row font-medium text-ink transition-[border-color,color,background-color] duration-150 hover:border-accent hover:text-accent hover:bg-hover active:scale-[0.97] active:duration-[60ms] no-tap-highlight focus-ring"
+              data-empty-clear
+              type="button"
+            >
+              清空搜索
+            </button>
+          </div>
         </div>
       </div>
       {entries.map((section) => (
@@ -137,8 +163,6 @@ const jsonLd = JSON.stringify({
     repoUrl={repoUrl}
     repo={meta.repo}
     license={meta.license}
-    sectionCount={entries.length}
-    count={total}
   />
   <BackTop />
   <!-- 打印稿的出处：屏幕上隐藏，纸上补上仓库与日期 -->

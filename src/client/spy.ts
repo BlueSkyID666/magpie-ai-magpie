@@ -2,14 +2,14 @@ import { $, $$, rafThrottle, setState } from "./dom.ts";
 
 /** 滚动高亮的对外接口：搜索模块用它接管头部标签与重测。 */
 export interface Spy {
-  /** 搜索统计变化时调用；空串表示回到“按章节显示”。 */
+  /** 搜索统计变化时调用；空串表示回到“按分类显示”。 */
   setInfo(text: string): void;
-  /** 过滤之后重新测量并定位（章节显隐会改变文档高度）。 */
+  /** 过滤之后重新测量并定位（分类显隐会改变文档高度）。 */
   refresh(): void;
 }
 
 /**
- * 滚动高亮：跟随滚动更新「当前章节」，同步 rail 的 aria-current 与粘性导航的遮罩。
+ * 滚动高亮：跟随滚动更新「当前分类」，同步 rail 的 aria-current 与粘性导航的遮罩。
  * 搜索进行中时，头部标签优先显示搜索统计（由 setInfo 注入）。
  */
 export function initSpy(): Spy {
@@ -40,7 +40,7 @@ export function initSpy(): Spy {
   const measure = (): void => {
     /* 判定线与锚点补偿对齐：直接读 html 的 scroll-padding-top。
        移动端头部下方还压着一行 rail chips，锚点停在 155px 而头部只有 90px，
-       用固定偏移会让「跳转后的那一节」永远不成为当前章节。 */
+       用固定偏移会让「跳转后的那一节」永远不成为当前分类。 */
     const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
     line = (Number.isFinite(pad) ? pad : (hdr?.offsetHeight || 56) + 20) + 8;
     syncRailMask();
@@ -125,6 +125,8 @@ export function initSpy(): Spy {
     const scrolled = scrollY > 8;
     spy();
     setState(hdr, "scrolled", scrolled);
+    /* 同步到根元素，便于让移动端筛选条与顶栏一起切换实色背景 */
+    document.documentElement.toggleAttribute("data-scrolled", scrolled);
   });
 
   addEventListener("scroll", frame, { passive: true });

@@ -18,20 +18,35 @@
   --color-ink: #0b0c0e;
   --color-ink-2: #4a4f56;
   --color-ink-3: #6b7078;
-  --color-line: #dedfe4;
-  --color-line-2: #c3c7ce;
-  --color-field-line: #8a9099;
+  /* 线条系统（按角色取 token，不要在组件里写 hex）：
+     --color-line       结构分隔：卡片/行/分区/页脚的 1px
+     --color-line-2     强调分隔与次级控件描边：顶栏竖线、页脚下划线、chip、胶囊、返回顶部
+     --color-field-line 主控件边界：搜索框、主按钮、skip link（浅/深都 ≥3:1）
+     --color-grid-line  首屏方格纹理（见 hero.css） */
+  --color-line: #d2d5da;
+  --color-line-2: #b6bac1;
+  --color-field-line: #82888f;
   --color-hover: #f5f6f8;
   --color-accent: #0f766e;
   --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
+  /* 首屏方格线色：浅色用浅灰，深色对齐 Astro Themes 的 #23262d */
+  --color-grid-line: #e3e4e7;
   /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
   --color-head: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
 
-  /* 站点字阶：12 / 13 / 14 / 16。用自有键，不覆盖 Tailwind 的 text-sm / text-lg。 */
+  /* 字阶（字号 / 行高 / 用途）：
+     12 meta   计数、域名、kbd、徽章（行高 16）
+     13 note   次级正文、行描述、目录、live（行高 20）
+     14 row    行标题、按钮（行高 20）
+     15 brand  品牌字标（与 22px logo 配平，唯一例外，行高 20）
+     16 h2/lead 卡片标题、hero 简介（行高 28）
+     h1 由 clamp 控制（桌面 32–44 / 移动 23–32），行高 1.12 */
   --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
   --text-note: 0.8125rem;
   --text-note--line-height: 1.25rem;
   --text-row: 0.875rem;
+  --text-row--line-height: 1.25rem;
   /* 品牌字标：比正文大一档，和 22px 的 logo 视觉等重 */
   --text-brand: 0.9375rem;
   --text-brand--line-height: 1.25rem;
@@ -44,6 +59,12 @@
   --radius-btn: 8px;
   --radius-mark: 6px;
 
+  /* 间距（4px 基准，允许 2px 光学微调 0.5 步；组件里不再写任意值）：
+     页面：gutter 20 / wrap 1180 / rail 224 / 卡片间距 32
+     卡片：横向 20（≤640 16）；卡片头 上 8、下 8（与 rail 首项同时对齐顶边与标题）
+     行：纵向 12，横向 20（≤640 16）
+     顶栏：桌面 56，窄屏 58（py 9 + 搜索框 40）
+     例外：safe-area 的 calc 与 1px 细节（pb-px / py-px） */
   /* 页面左右留白：容器宽度与移动端导航出血共用这一个值 */
   --page-gutter: 20px;
   /* 桌面端头部固定高度；--spacing-hdr 是 JS 实测后的“真实占用”，用于锚点与粘性定位 */
@@ -100,7 +121,7 @@
   --color-ink-3: #7f868e;
   --color-line: #2b2f36;
   --color-line-2: #3d424a;
-  --color-field-line: #666d76;
+  --color-field-line: #5f666e;
   --color-hover: #1a1c20;
   --color-accent: #23ab9c;
   --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
@@ -110,6 +131,7 @@
   --mark-bg-l: 15%;
   --mark-border-l: 23%;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+  --color-grid-line: #23262d;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -122,7 +144,7 @@
     --color-ink-3: #7f868e;
     --color-line: #2b2f36;
     --color-line-2: #3d424a;
-    --color-field-line: #666d76;
+    --color-field-line: #5f666e;
     --color-hover: #1a1c20;
     --color-accent: #23ab9c;
     --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
@@ -132,6 +154,7 @@
     --mark-bg-l: 15%;
     --mark-border-l: 23%;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+    --color-grid-line: #23262d;
   }
 }
 
