@@ -80,6 +80,7 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
   const emptyQuery = $<HTMLElement>("[data-empty-query]");
   const emptyClear = $<HTMLElement>("[data-empty-clear]");
   const status = $<HTMLElement>("[data-sr-status]");
+  const mobileCount = $<HTMLElement>("[data-mobile-count]");
   const wrap = $<HTMLElement>("[data-list-wrap]");
 
   const sections = $$<HTMLElement>("section[data-sec]");
@@ -239,6 +240,11 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
 
     onInfo(raw ? `匹配 ${shownRows} 个条目 · ${shownSections} 个章节` : "");
 
+    if (mobileCount) {
+      mobileCount.hidden = !filtering;
+      mobileCount.textContent = filtering ? `${shownRows} 条结果 · ${shownSections} 个章节` : "";
+    }
+
     if (empty) empty.hidden = !(filtering && shownRows === 0);
     setState(wrap, "empty", filtering && shownSections === 0);
     if (filtering && shownRows === 0 && emptyQuery && emptyQuery.textContent !== raw) {
@@ -258,6 +264,17 @@ export function initSearch({ onInfo = () => {}, onApplied = () => {} }: SearchOp
         ? `匹配 ${shownRows} 个条目，${shownSections} 个章节${shownRows ? "" : "，按 Esc 清空搜索"}`
         : `显示全部 ${rowState.length} 个条目`;
     }, 320);
+
+    /* 从列表深处开始搜索时，文档骤缩会把滚动位置夹到末尾；
+       此时把视口拉回结果开头，而不是让用户看到页脚。 */
+    if (filtering) {
+      const main = document.getElementById("main");
+      if (main) {
+        const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 76;
+        const top = main.getBoundingClientRect().top + scrollY - pad;
+        if (scrollY > top + 2) scrollTo(0, Math.max(0, top));
+      }
+    }
 
     onApplied();
   };

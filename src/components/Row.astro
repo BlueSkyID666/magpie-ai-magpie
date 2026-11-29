@@ -1,5 +1,12 @@
 ---
-import { hostOf, hueOf, initialOf, labelOf, siteOf } from "../../scripts/lib/site.ts";
+import {
+  fullSiteLabel,
+  hostOf,
+  hueOf,
+  initialOf,
+  labelOf,
+  siteOf
+} from "../../scripts/lib/site.ts";
 
 interface Item {
   name: string;
@@ -19,6 +26,7 @@ const site = siteOf(item.url);
 const hint = host && host !== site ? `，${host}` : "";
 const hue = hueOf(item.name);
 const siteLabel = labelOf(item.url);
+const siteTitle = fullSiteLabel(item.url);
 ---
 
 <li class="row-item">
@@ -40,7 +48,7 @@ const siteLabel = labelOf(item.url);
     <span data-row-desc class="row-desc">
       {item.description}
     </span>
-    <span data-row-site class="row-site" title={siteLabel}>
+    <span data-row-site class="row-site" title={siteTitle}>
       {siteLabel}
     </span>
     <svg

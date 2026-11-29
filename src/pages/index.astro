@@ -92,6 +92,11 @@ const jsonLd = JSON.stringify({
       aria-labelledby="page-title"
     >
       <p class="sr-only" data-sr-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <p
+        class="m-0 px-4 pt-4 font-mono text-meta text-ink-3 min-[641px]:hidden"
+        data-mobile-count
+        hidden
+      ></p>
       <div class="mx-auto w-full max-w-[34rem] px-5 pt-10 pb-16" data-empty-state hidden>
         <div class="rounded-card border border-line bg-surface px-6 py-8 text-center [box-shadow:var(--shadow-card)]">
           <p class="m-0 text-lead text-ink-2">
@@ -103,7 +108,7 @@ const jsonLd = JSON.stringify({
           <div class="mt-4 flex flex-wrap justify-center gap-2">
             {entries.slice(0, 6).map((entry) => (
               <button
-                class="min-h-9 rounded-full border border-line bg-bg px-3 text-note text-ink-2 transition-colors duration-150 hover:border-accent hover:text-accent active:bg-accent/9 focus-ring"
+                class="inline-flex min-h-11 items-center rounded-full border border-line-2 bg-surface px-4 text-note text-ink-2 transition-colors duration-150 hover:border-accent hover:text-accent active:bg-accent/9 focus-ring"
                 data-empty-suggest={entry.title}
                 type="button"
               >

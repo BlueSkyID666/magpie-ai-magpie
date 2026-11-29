@@ -99,7 +99,8 @@ const TENANT_PREFIX = new Set(["spaces", "datasets", "models", "collections"]);
  * 其余仍显示可注册域名。只有一段路径的产品页（如 huggingface.co/learn）
  * 退回域名本身，避免只显示一个「learn」这样无信息量的词。
  */
-export function labelOf(url: string): string {
+/** 多租户域名的完整 owner/repo（或域名）标签，不做长度收敛，用于 title。 */
+export function fullSiteLabel(url: string): string {
   const host = hostOf(url);
   const site = siteOf(url);
   if (!MULTI_TENANT.has(host)) return site;
@@ -113,4 +114,15 @@ export function labelOf(url: string): string {
   } catch {
     return site;
   }
+}
+
+/**
+ * 列表「站点」列：多租户域名取 owner/repo；超过 20 字符时只留 repo，
+ * 因为列宽放不下时被截掉的恰好是识别度更高的 repo 名。
+ */
+export function labelOf(url: string): string {
+  const full = fullSiteLabel(url);
+  const slash = full.indexOf("/");
+  if (slash === -1 || full.length <= 20) return full;
+  return full.slice(slash + 1);
 }
