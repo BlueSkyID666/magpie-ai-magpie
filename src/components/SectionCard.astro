@@ -1,6 +1,5 @@
 ---
 import Row from "./Row.astro";
-import { pad2 } from "../lib/format.ts";
 
 interface Item {
   name: string;
@@ -17,10 +16,9 @@ interface Props {
     intro?: string;
     items: Item[];
   };
-  index: number;
 }
 
-const { section, index, repoUrl } = Astro.props;
+const { section, repoUrl } = Astro.props;
 
 const SEC = [
   "overflow-hidden rounded-card border border-line bg-surface [box-shadow:var(--shadow-card)]",
@@ -47,12 +45,6 @@ const SEC_D = [
 >
   <header class={SEC_H}>
     <div class="flex flex-none items-baseline gap-4 max-[860px]:gap-3">
-      <span
-        class="w-[26px] text-center font-mono text-meta text-ink-3 [font-variant-numeric:tabular-nums]"
-        aria-hidden="true"
-      >
-        {pad2(index + 1)}
-      </span>
       <div class="flex items-baseline gap-2">
         <h2 class="m-0 font-semibold text-h2 tracking-[-0.014em]" id={`${section.anchor}-title`}>
           {section.title}

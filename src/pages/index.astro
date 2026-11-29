@@ -125,8 +125,8 @@ const jsonLd = JSON.stringify({
           </button>
         </div>
       </div>
-      {entries.map((section, index) => (
-        <SectionCard section={section} index={index} repoUrl={repoUrl} />
+      {entries.map((section) => (
+        <SectionCard section={section} repoUrl={repoUrl} />
       ))}
     </main>
   </div>
