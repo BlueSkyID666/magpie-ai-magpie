@@ -95,11 +95,35 @@ export function initTheme() {
     });
   }
 
-  /* 原生 popover 不自动暴露展开状态，这里补一个 aria-expanded */
+  /* 面板在 top layer 里，包含块是视口——必须按触发键手动锚定。
+     横向对齐触发键右缘，纵向贴住头部底边（避免盖住第二行的搜索框）。 */
+  const header = /** @type {HTMLElement | null} */ (document.querySelector("[data-hdr]"));
+  const positionPanel = () => {
+    if (!panel || !trigger) return;
+    const triggerRect = trigger.getBoundingClientRect();
+    const width = panel.offsetWidth || 176;
+    const left = Math.max(8, Math.min(innerWidth - width - 8, triggerRect.right - width));
+    const top = (header?.getBoundingClientRect().bottom ?? 56) + 8;
+    panel.style.left = `${Math.round(left)}px`;
+    panel.style.top = `${Math.round(top)}px`;
+    panel.style.right = "auto";
+  };
+
+  panel?.addEventListener("beforetoggle", (event) => {
+    if (/** @type {ToggleEvent} */ (event).newState === "open") positionPanel();
+  });
+
   panel?.addEventListener("toggle", (event) => {
     const open = /** @type {ToggleEvent} */ (event).newState === "open";
     trigger?.setAttribute("aria-expanded", String(open));
+    if (open) positionPanel();
   });
+
+  const repositionIfOpen = () => {
+    if (panel?.matches(":popover-open")) positionPanel();
+  };
+  addEventListener("resize", repositionIfOpen, { passive: true });
+  addEventListener("scroll", repositionIfOpen, { passive: true });
 
   mql.addEventListener("change", () => {
     if (!chosen()) apply();
