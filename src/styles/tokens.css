@@ -24,6 +24,8 @@
   --color-hover: #f5f6f8;
   --color-accent: #0f766e;
   --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
+  /* 首屏方格线色：浅色用浅灰，深色对齐 Astro Themes 的 #23262d */
+  --color-grid-line: #e6e7ea;
   /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
   --color-head: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
 
@@ -110,6 +112,7 @@
   --mark-bg-l: 15%;
   --mark-border-l: 23%;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+  --color-grid-line: #23262d;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -132,6 +135,7 @@
     --mark-bg-l: 15%;
     --mark-border-l: 23%;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+    --color-grid-line: #23262d;
   }
 }
 

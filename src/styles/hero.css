@@ -21,26 +21,20 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  /* Astro themes 式方格：1px 细线，颜色由 ink 派生，明暗自动跟随 */
+  /* 20px 方格 + 上下各 10% 渐隐：与 Astro Themes 的 bg-grid 一致 */
   background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-ink) 7%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-ink) 7%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 80px 80px;
+    linear-gradient(to right, var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
   background-position: 0 0;
-}
-
-@media (width <= 640px) {
-  .hero-field {
-    background-size: 56px 56px;
-  }
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
 }
 
 @media print {
