@@ -1,76 +1,50 @@
 /* 首屏背景：只被主页的 global.css 引入，404 不加载 */
 
+/* 滚动后顶栏改用页面底色（与底部分隔线同时出现） */
+[data-hdr][data-scrolled="true"] {
+  background-color: var(--color-bg);
+  transition: background-color 200ms var(--ease-out-cjk);
+}
+
+/* 移动端筛选条跟随顶栏一起切底色 */
+@media (width <= 1180px) {
+  [data-rail] {
+    transition: background-color 200ms var(--ease-out-cjk);
+  }
+  :root[data-scrolled] [data-rail] {
+    background-color: var(--color-bg);
+  }
+}
+
 .hero-field {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  /* Astro themes 式方格：1px 细线，颜色由 ink 派生，明暗自动跟随 */
   background-image:
-    radial-gradient(circle at 1px 1px, var(--color-grid-dot) 1px, transparent 0),
-    radial-gradient(52rem 36rem at 82% 14%, var(--color-accent-soft), transparent 70%);
-  background-size:
-    15px 15px,
-    100% 100%;
-  background-repeat: repeat, no-repeat;
-  background-position:
-    0 calc(var(--spacing-hdr) * -1),
-    0 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 52%, transparent 98%);
-  mask-image: linear-gradient(to bottom, #000 52%, transparent 98%);
-}
-
-/* hero 右侧同心圆弧：静态、不抢文字 */
-.hero-rings {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: min(62%, 900px);
-  height: 68%;
-  opacity: 0.55;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 96%);
-  mask-image: linear-gradient(to top, #000 30%, transparent 96%);
-}
-.hero-rings .ring {
-  fill: none;
-  stroke: color-mix(in srgb, var(--color-accent) 22%, var(--color-line));
-  stroke-width: 1;
-  stroke-opacity: 0.6;
-}
-.hero-rings .ring-faint {
-  stroke-opacity: 0.32;
-}
-.hero-rings .ring-dash {
-  stroke-dasharray: 2 7;
-  stroke-opacity: 0.5;
-}
-.hero-rings .dot {
-  fill: color-mix(in srgb, var(--color-accent) 55%, var(--color-line-2));
-  stroke: none;
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-ink) 7%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-ink) 7%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 80px 80px;
+  background-position: 0 0;
 }
 
 @media (width <= 640px) {
-  .hero-rings {
-    right: -20%;
-    width: 120%;
-    height: 70%;
-    opacity: 0.35;
+  .hero-field {
+    background-size: 56px 56px;
   }
 }
 
 @media print {
-  .header-dots,
-  /* 滚动后顶栏改为页面底色（实色），不再透出点阵与内容 */
-.header-dots[data-hdr][data-scrolled="true"] {
-    background-color: var(--color-bg);
-    background-image: none;
-    transition: background-color 200ms var(--ease-out-cjk);
-  }
-
   .hero-field {
     background-image: none;
-  }
-  .hero-rings {
-    display: none;
   }
 }
