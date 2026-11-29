@@ -136,8 +136,6 @@
 
 在自己的机器或集群上运行开源模型，兼顾隐私、成本与可控性。
 
-本地运行适合隐私敏感数据、离线场景与低成本实验；显存与量化格式通常比参数量更影响实际体验。
-
 - [Ollama](https://ollama.com) — 一条命令在本地运行开源模型，并提供常用 REST 接口。
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) — C/C++ 推理引擎，支持 GGUF 量化与多平台部署。
 - [vLLM](https://github.com/vllm-project/vllm) — 高吞吐推理与服务引擎，核心是 PagedAttention。
