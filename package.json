@@ -5,9 +5,17 @@
   "description": "A curated list of AI tools and resources, generated from data/.",
   "type": "module",
   "license": "MIT",
+  "author": "zhycn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai-magpie/magpie.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ai-magpie/magpie/issues"
+  },
   "engines": {
     "node": ">=22.23.4",
-    "npm": ">=9.6.5"
+    "npm": ">=10"
   },
   "packageManager": "npm@11.20.0",
   "scripts": {

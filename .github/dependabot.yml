@@ -36,6 +36,8 @@ updates:
     # - @types/node 必须与 engines 的 Node 下限对齐，不能跟着 latest 走
     # - TypeScript 7 / Astro 8 / Tailwind 5 等与当前构建链、astro check 的兼容性未验证
     # 删除某个 ignore 条目即可恢复该依赖的大版本 PR。
+    # 提醒：新增 devDependency（尤其是构建链）时，同步评估是否要加入下面的 major ignore，
+    # 否则新依赖会直接收到 major 升级 PR，绕过本节的人工评估策略。
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
