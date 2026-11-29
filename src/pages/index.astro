@@ -25,6 +25,7 @@ const total = entries.reduce(
 );
 const canonical = siteUrl(project.meta);
 const meta = project.meta;
+const seoDescription = meta.seoDescription ?? meta.description;
 
 /* 结构化数据：站点 + 章节列表（搜索不可寻址，故不声明 SearchAction） */
 const jsonLd = JSON.stringify({
@@ -32,7 +33,7 @@ const jsonLd = JSON.stringify({
   "@type": "WebSite",
   name: meta.title,
   url: canonical,
-  description: meta.description,
+  description: seoDescription,
   inLanguage: "zh-CN",
   mainEntity: {
     "@type": "ItemList",
@@ -48,8 +49,8 @@ const jsonLd = JSON.stringify({
 ---
 
 <Base
-  title={`${meta.title} · AI 工具与资源清单`}
-  description={meta.description}
+  title={`AI 工具清单：${total} 个，人工挑的 · ${meta.title}`}
+  description={seoDescription}
   canonical={canonical}
   siteName={meta.title}
   jsonLd={jsonLd}
@@ -62,7 +63,12 @@ const jsonLd = JSON.stringify({
   </a>
 
   <Header siteName={meta.title} count={total} />
-  <Masthead description={meta.description} count={total} updated={meta.updated} />
+  <Masthead
+    description={meta.description}
+    count={total}
+    sections={entries.length}
+    updated={meta.updated}
+  />
 
   <div
     data-list-wrap

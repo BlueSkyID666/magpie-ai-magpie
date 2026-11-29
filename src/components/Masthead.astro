@@ -2,10 +2,11 @@
 interface Props {
   description: string;
   count: number;
+  sections: number;
   updated?: string;
 }
 
-const { description, count, updated } = Astro.props;
+const { description, count, sections, updated } = Astro.props;
 
 const updatedLabel = updated
   ? new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeZone: "UTC" }).format(
@@ -13,8 +14,8 @@ const updatedLabel = updated
     )
   : null;
 
-/* 首屏的信任信号：条目数 + 最后更新，都来自数据而不是手写文案 */
-const eyebrowBase = ["人工策展", `${count} 条`].join(" · ");
+/* 首屏的信任信号：类目数 + 最后更新，都来自数据而不是手写文案 */
+const eyebrowBase = `${sections} 类`;
 const eyebrowUpdated = updatedLabel ? `更新于 ${updatedLabel}` : null;
 ---
 
@@ -28,7 +29,7 @@ const eyebrowUpdated = updatedLabel ? `更新于 ${updatedLabel}` : null;
       class="m-0 max-w-[15em] text-[clamp(2rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.025em] [text-wrap:balance] [grid-area:title] landscape-short:text-[1.375rem] max-[360px]:text-[1.625rem]"
       id="page-title"
     >
-      把散落各处的 AI 工具<span class="text-ink-3">收进一份能用的清单</span>
+      {count} 个 AI 工具<span class="text-ink-3">，人工挑的。</span>
     </h1>
     <p class="m-0 max-w-[30em] self-end text-lead leading-[1.7] text-ink-2 [text-wrap:pretty] [grid-area:lede] max-[900px]:self-start max-[900px]:mt-1 max-[900px]:max-w-[40em] landscape-short:hidden">
       {description}

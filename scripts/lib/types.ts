@@ -26,6 +26,8 @@ export interface Meta {
   title: string;
   tagline: string;
   description: string;
+  /** SEO/分享描述；缺省时复用 description。 */
+  seoDescription?: string;
   repo: string;
   license: string;
   contributing: string;

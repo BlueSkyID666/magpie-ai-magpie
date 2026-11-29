@@ -66,6 +66,9 @@ export function validateData({ meta, index, files, sections }: ValidationInput):
     if (meta.site !== undefined && (!isText(meta.site) || !normalizeUrl(meta.site))) {
       errors.push('data/meta.json 的 "site" 必须是可解析的 https 链接');
     }
+    if (meta.seoDescription !== undefined && !isText(meta.seoDescription)) {
+      errors.push('data/meta.json 的 "seoDescription" 必须是非空字符串');
+    }
     if (meta.updated !== undefined) {
       const updated = meta.updated;
       const valid = isText(updated) && /^\d{4}-\d{2}-\d{2}$/.test(updated) && isRealDate(updated);
