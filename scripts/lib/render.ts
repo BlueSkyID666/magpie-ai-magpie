@@ -49,7 +49,7 @@ export function renderReadme({ meta, index, sections }: RenderInput): string {
 
   const toc = ["## 目录", ""];
   if (entries.length === 0) {
-    toc.push("_暂无章节。_");
+    toc.push("_暂无分类。_");
   } else {
     for (const entry of entries) toc.push(`- [${escapeText(entry.title)}](#${entry.anchor})`);
   }

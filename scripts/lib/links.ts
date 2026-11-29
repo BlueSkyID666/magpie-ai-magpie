@@ -1,7 +1,7 @@
 /**
  * 外链检查的纯函数部分：从项目数据收集 URL、对 HTTP 状态分类。
  *
- * 入参按「未校验数据」建模：这里会跳过非法条目而不是抛错，
+ * 入参按「未校验数据」建模：这里会跳过非法工具而不是抛错，
  * 校验交给 schema.ts，两件事不要混在一起。
  */
 
@@ -10,7 +10,7 @@ import { isRecord } from "./guards.ts";
 /** 状态码分类结果。 */
 export type LinkKind = "ok" | "blocked" | "broken" | "error";
 
-/** 只要有序的章节列表与按 id 索引的章节内容，便于测试构造最小输入。 */
+/** 只要有序的分类列表与按 id 索引的分类内容，便于测试构造最小输入。 */
 export interface LooseSections {
   index?: { sections?: unknown };
   sections: Map<string, unknown>;

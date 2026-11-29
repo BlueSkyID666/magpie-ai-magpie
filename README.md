@@ -6,7 +6,7 @@
 
 **[在线浏览](https://ai-magpie.github.io/magpie/)**
 
-大模型、编程 Agent、视频、图像、语音、MCP、RAG 等，按类分好，每条一句话。链接定期检查。
+大模型、编程 Agent、视频、图像、语音、MCP、RAG 等，按分类整理，每个工具一句话。链接定期检查。
 
 ## 目录
 
@@ -280,7 +280,7 @@ Model Context Protocol 的规范、注册表、目录与开发工具；不逐个
 
 ## 贡献
 
-发现遗漏或失效的条目，欢迎提交 PR。请保持一节一条、按主题归类，并附上一句话说明它解决什么问题。提交前运行 `npm run format` 统一格式。
+发现遗漏或失效的工具，欢迎提交 PR。请按分类收录，每个工具附一句话说明它解决什么问题。提交前运行 `npm run format` 统一格式。
 
 编辑 `data/sections/` 下的 JSON 文件后运行 `npm run build` 重新生成 README，不要直接修改本文件。
 

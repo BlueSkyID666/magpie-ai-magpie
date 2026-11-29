@@ -14,7 +14,7 @@ test("按顺序收集并去重 URL", () => {
   assert.deepEqual(collectUrls(project), ["https://example.com/a", "https://example.com/b"]);
 });
 
-test("缺失章节不会中断收集", () => {
+test("缺失分类不会中断收集", () => {
   const project = {
     index: { sections: ["missing", "a"] },
     sections: new Map([["a", { items: [{ url: "https://example.com/a" }] }]])

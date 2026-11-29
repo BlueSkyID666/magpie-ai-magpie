@@ -6,7 +6,7 @@ const section = {
   id: "tools",
   title: "工具",
   description: "本节说明。",
-  items: [{ name: "A [beta]", url: "https://example.com/a(b)", description: "示例条目。" }]
+  items: [{ name: "A [beta]", url: "https://example.com/a(b)", description: "示例工具。" }]
 };
 
 const project: RenderInput = {
@@ -22,13 +22,13 @@ const project: RenderInput = {
   sections: new Map([["tools", section]])
 };
 
-test("渲染生成标记、目录、章节与条目", () => {
+test("渲染生成标记、目录、分类与工具", () => {
   const md = renderReadme(project);
 
   assert.ok(md.startsWith("<!-- 本文件由 scripts/build.ts"));
   assert.match(md, /^# Magpie$/m);
   assert.match(md, /- \[工具\]\(#工具\)/);
-  assert.ok(md.includes("- [A \\[beta\\]](https://example.com/a%28b%29) — 示例条目。"));
+  assert.ok(md.includes("- [A \\[beta\\]](https://example.com/a%28b%29) — 示例工具。"));
   assert.match(md, /## 贡献/);
   assert.match(md, /## 许可/);
 });
@@ -45,7 +45,7 @@ test("不写生成时间戳", () => {
   assert.doesNotMatch(renderReadme(project), /\d{4}-\d{2}-\d{2}/);
 });
 
-test("空章节给出提示而非静默消失", () => {
+test("空分类给出提示而非静默消失", () => {
   const empty = {
     ...project,
     sections: new Map([["tools", { ...section, items: [] }]])
@@ -65,7 +65,7 @@ test("meta.site 存在时顶部渲染在线浏览链接", () => {
   assert.ok(md.includes("**[在线浏览](https://example.com/magpie/)**"));
 });
 
-test("intro 渲染在描述之后、条目之前", () => {
+test("intro 渲染在描述之后、工具之前", () => {
   const withIntro = {
     ...project,
     sections: new Map([["tools", { ...section, intro: "补充说明。" }]])

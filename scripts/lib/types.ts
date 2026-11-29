@@ -5,14 +5,14 @@
  * 模块引用，保持零依赖才能保证 `import type` 被完全擦除后不留下运行时边。
  */
 
-/** 单个条目的字段契约。 */
+/** 单个工具的字段契约。 */
 export interface Item {
   name: string;
   url: string;
   description: string;
 }
 
-/** 单个章节的字段契约；`intro` 可选，`items` 允许为空数组。 */
+/** 单个分类的字段契约；`intro` 可选，`items` 允许为空数组。 */
 export interface Section {
   id: string;
   title: string;
@@ -37,7 +37,7 @@ export interface Meta {
   updated?: string;
 }
 
-/** `data/sections.json`：章节顺序的唯一来源。 */
+/** `data/sections.json`：分类顺序的唯一来源。 */
 export interface SectionIndex {
   sections: string[];
 }
@@ -46,13 +46,13 @@ export interface SectionIndex {
 export interface Project {
   meta: Meta;
   index: SectionIndex;
-  /** 章节 id → 文件路径 */
+  /** 分类 id → 文件路径 */
   files: Map<string, string>;
-  /** 章节 id → 已解析内容 */
+  /** 分类 id → 已解析内容 */
   sections: Map<string, Section>;
 }
 
-/** 章节 + 计算出的 GitHub 兼容锚点。 */
+/** 分类 + 计算出的 GitHub 兼容锚点。 */
 export interface OrderedSection extends Section {
   anchor: string;
 }

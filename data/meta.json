@@ -1,11 +1,11 @@
 {
   "title": "Magpie",
   "tagline": "一份人工挑选的 AI 工具清单。",
-  "description": "大模型、编程 Agent、视频、图像、语音、MCP、RAG 等，按类分好，每条一句话。链接定期检查。",
+  "description": "大模型、编程 Agent、视频、图像、语音、MCP、RAG 等，按分类整理，每个工具一句话。链接定期检查。",
   "seoDescription": "一份人工挑选的 AI 工具清单，涵盖大模型、编程 Agent、视频、图像、语音、MCP、RAG。每条一句话说清用途，链接定期检查。",
   "repo": "ai-magpie/magpie",
   "site": "https://ai-magpie.github.io/magpie/",
   "license": "MIT",
-  "contributing": "发现遗漏或失效的条目，欢迎提交 PR。请保持一节一条、按主题归类，并附上一句话说明它解决什么问题。提交前运行 `npm run format` 统一格式。",
+  "contributing": "发现遗漏或失效的工具，欢迎提交 PR。请按分类收录，每个工具附一句话说明它解决什么问题。提交前运行 `npm run format` 统一格式。",
   "updated": "2026-11-28"
 }

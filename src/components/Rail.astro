@@ -40,7 +40,7 @@ const { entries } = Astro.props;
 >
   <nav
     class="grid gap-px max-[1180px]:flex max-[1180px]:gap-0.5 max-[1180px]:overflow-x-auto max-[1180px]:pb-0 max-[1180px]:[scrollbar-width:none] max-[1180px]:[&::-webkit-scrollbar]:hidden max-[1180px]:snap-x max-[1180px]:snap-proximity max-[1180px]:overscroll-x-contain max-[1180px]:[scroll-padding-inline:20px_36px] max-[1180px]:data-[scrollable=true]:rail-mask-r max-[1180px]:data-[left=true]:rail-mask-l max-[1180px]:data-[left=true]:data-[scrollable=true]:rail-mask-lr"
-    aria-label="章节导航"
+    aria-label="分类导航"
   >
     {entries.map((entry) => (
       <a class={NAV_LINK} href={`#${entry.anchor}`} data-sec={entry.anchor}>
@@ -52,8 +52,8 @@ const { entries } = Astro.props;
         >
           {entry.count}
         </span>
-        <!-- 窄屏 .c 被 display:none，若不留一份 sr-only 计数，读屏只会念「个条目」 -->
-        <span class="sr-only"> {entry.count} 个条目</span>
+        <!-- 窄屏 .c 被 display:none，若不留一份 sr-only 计数，读屏只会念「个工具」 -->
+        <span class="sr-only"> {entry.count} 个工具</span>
       </a>
     ))}
   </nav>
