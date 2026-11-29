@@ -27,6 +27,27 @@ updates:
       prefix: "chore"
       include: "scope"
     open-pull-requests-limit: 5
+    # 工具链大版本一律人工评估后再放开：
+    # - @types/node 必须与 engines 的 Node 下限对齐，不能跟着 latest 走
+    # - TypeScript 7 / Astro 8 / Tailwind 5 等与当前构建链、astro check 的兼容性未验证
+    # 删除某个 ignore 条目即可恢复该依赖的大版本 PR。
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "astro"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@astrojs/check"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@tailwindcss/vite"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prettier"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "prettier-plugin-astro"
+        update-types: ["version-update:semver-major"]
     groups:
       npm:
         patterns:
