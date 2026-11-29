@@ -148,15 +148,17 @@ const jsonLd = JSON.stringify({
   </p>
 
   <script>
+    import { initAnchorScroll } from "../client/anchor-scroll.ts";
     import { initBackTop } from "../client/backtop.ts";
     import { initLayout } from "../client/layout.ts";
     import { initSearch } from "../client/search.ts";
     import { initSpy } from "../client/spy.ts";
     import { initTheme } from "../client/theme.ts";
 
-    /* 五个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
+    /* 六个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
     initTheme();
     initLayout();
+    initAnchorScroll();
     const spy = initSpy();
     initSearch({
       onInfo: (info) => spy.setInfo(info),
