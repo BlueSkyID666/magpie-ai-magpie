@@ -37,6 +37,13 @@
   mask-image: linear-gradient(to bottom, transparent 0, #000 15%, #000 85%, transparent 100%);
 }
 
+/* 高对比模式下去掉低对比纹理，避免和正文抢注意力 */
+@media (prefers-contrast: more) {
+  .hero-field {
+    background-image: none;
+  }
+}
+
 @media print {
   .hero-field {
     background-image: none;

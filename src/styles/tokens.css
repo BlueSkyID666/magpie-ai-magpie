@@ -18,6 +18,11 @@
   --color-ink: #0b0c0e;
   --color-ink-2: #4a4f56;
   --color-ink-3: #6b7078;
+  /* 线条系统（按角色取 token，不要在组件里写 hex）：
+     --color-line       结构分隔：卡片/行/分区/页脚的 1px
+     --color-line-2     强调分隔与次级控件描边：顶栏竖线、页脚下划线、chip、胶囊、返回顶部
+     --color-field-line 主控件边界：搜索框、主按钮、skip link（浅/深都 ≥3:1）
+     --color-grid-line  首屏方格纹理（见 hero.css） */
   --color-line: #dedfe4;
   --color-line-2: #c3c7ce;
   --color-field-line: #8a9099;
