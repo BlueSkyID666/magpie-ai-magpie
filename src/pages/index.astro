@@ -1,0 +1,134 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Masthead from "../components/Masthead.astro";
+import Rail from "../components/Rail.astro";
+import SectionCard from "../components/SectionCard.astro";
+import Footer from "../components/Footer.astro";
+import BackTop from "../components/BackTop.astro";
+import { loadSite } from "../lib/data.ts";
+import { validateData } from "../../scripts/lib/schema.ts";
+import { orderedSections } from "../../scripts/lib/order.ts";
+import { siteUrl } from "../../scripts/lib/site.ts";
+
+/* 数据单一来源不变：Vite 在构建期静态解析 data/，不依赖 cwd 或文件系统。
+   校验与 validate.ts 共用同一份纯函数，坏数据在渲染前就以可读错误失败。 */
+const project = loadSite();
+const report = validateData(project);
+if (report.errors.length > 0) {
+  throw new Error(`data/ 校验失败：\n${report.errors.map((error) => `  - ${error}`).join("\n")}`);
+}
+const entries = orderedSections({ index: project.index, sections: project.sections });
+const total = entries.reduce(
+  (sum, section) => sum + (Array.isArray(section.items) ? section.items.length : 0),
+  0
+);
+const canonical = siteUrl(project.meta);
+const meta = project.meta;
+
+/* 结构化数据：站点 + 章节列表（搜索不可寻址，故不声明 SearchAction） */
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: meta.title,
+  url: canonical,
+  description: meta.description,
+  inLanguage: "zh-CN",
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: entries.length,
+    itemListElement: entries.map((section, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: section.title,
+      url: `${canonical}#${encodeURIComponent(section.anchor)}`
+    }))
+  }
+}).replaceAll("<", "\\u003c");
+---
+
+<Base
+  title={`${meta.title} · AI 工具与资源清单`}
+  description={meta.description}
+  canonical={canonical}
+  siteName={meta.title}
+  jsonLd={jsonLd}
+>
+  <a
+    class="absolute top-2 left-4 z-[60] rounded-card border border-field-line bg-surface px-3.5 py-2 text-note opacity-0 pointer-events-none [clip-path:inset(50%)] focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:[clip-path:none] focus-ring"
+    href="#main"
+  >
+    跳到内容
+  </a>
+
+  <Header siteName={meta.title} count={total} />
+  <Masthead description={meta.description} count={total} updated={meta.updated} />
+
+  <div
+    data-list-wrap
+    class="group page-wrap grid grid-cols-[var(--spacing-rail)_minmax(0,1fr)] items-start gap-x-16 gap-y-6 pt-10 pb-24 max-[1180px]:grid-cols-1 data-[empty=true]:grid-cols-1 max-[640px]:pt-7 max-[640px]:pb-16 print:block landscape-short:pt-4"
+  >
+    <Rail
+      entries={entries.map((s) => ({ anchor: s.anchor, title: s.title, count: s.items.length }))}
+    />
+
+    <main
+      class="min-w-0 focus-visible:outline-none"
+      id="main"
+      tabindex="-1"
+      aria-labelledby="page-title"
+    >
+      <p class="sr-only" data-sr-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="mx-auto max-w-[26rem] px-5 pt-[72px] pb-20 text-center" data-empty-state hidden>
+        <p class="m-0 text-row text-ink-2">
+          没有匹配「
+          <span class="font-semibold text-ink [overflow-wrap:anywhere]" data-empty-query></span>
+          」的条目
+        </p>
+        <button
+          class="mt-4 rounded-[7px] border border-field-line bg-surface px-3.5 py-1.5 text-note text-ink transition-[border-color,color,background-color] duration-150 hover:border-accent hover:text-accent hover:bg-hover active:scale-[0.94] active:duration-[60ms] no-tap-highlight focus-ring"
+          data-empty-clear
+          type="button"
+        >
+          清空搜索
+        </button>
+      </div>
+      {entries.map((section, index) => (
+        <SectionCard section={section} index={index} repoUrl={`https://github.com/${meta.repo}`} />
+      ))}
+    </main>
+  </div>
+
+  <Footer
+    siteName={meta.title}
+    tagline={meta.tagline}
+    repoUrl={`https://github.com/${meta.repo}`}
+    repo={meta.repo}
+    license={meta.license}
+    sectionCount={entries.length}
+    count={total}
+  />
+  <BackTop />
+  <!-- 打印稿的出处：屏幕上隐藏，纸上补上仓库与日期 -->
+  <p class="hidden print:block page-wrap pt-6 font-mono text-[9pt] text-[#555]">
+    {meta.title} · https://github.com/{meta.repo} · 更新于 {meta.updated}
+  </p>
+</Base>
+
+<script>
+  import { initBackTop } from "../client/backtop.ts";
+  import { initLayout } from "../client/layout.ts";
+  import { initSearch } from "../client/search.ts";
+  import { initSpy } from "../client/spy.ts";
+  import { initTheme } from "../client/theme.ts";
+
+  /* 四个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
+  initTheme();
+  initLayout();
+  const spy = initSpy();
+  initSearch({
+    onInfo: (info) => spy.setInfo(info),
+    onApplied: () => spy.refresh()
+  });
+  initBackTop();
+</script>

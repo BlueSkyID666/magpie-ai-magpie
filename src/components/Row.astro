@@ -1,0 +1,58 @@
+---
+import { hostOf, hueOf, initialOf, labelOf, siteOf } from "../../scripts/lib/site.ts";
+
+interface Item {
+  name: string;
+  url: string;
+  description: string;
+}
+
+interface Props {
+  item: Item;
+  sectionTitle: string;
+}
+
+const { item, sectionTitle } = Astro.props;
+
+const host = hostOf(item.url);
+const site = siteOf(item.url);
+const hint = host && host !== site ? `，${host}` : "";
+const hue = hueOf(item.name);
+---
+
+<li class="row-item">
+  <a
+    data-row
+    class="row-link"
+    href={item.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-search={`${item.name} ${item.description} ${host} ${sectionTitle}`.toLowerCase()}
+    title={item.name}
+  >
+    <span data-row-mark class={`row-mark mg-h${hue}`} aria-hidden="true">
+      {initialOf(item.name)}
+    </span>
+    <span data-row-name class="row-name">
+      {item.name}
+    </span>
+    <span data-row-desc class="row-desc">
+      {item.description}
+    </span>
+    <span data-row-site class="row-site">
+      {labelOf(item.url)}
+    </span>
+    <svg
+      data-row-arrow
+      class="row-arrow"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5M6.2 4.5h5.3v5.3" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <span class="sr-only">（在新标签页打开{hint}）</span>
+  </a>
+</li>

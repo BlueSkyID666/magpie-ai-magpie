@@ -23,3 +23,6 @@ dist/
 
 # 本地文档（AI 生成文档统一放 docs/ 下，避免误提交）
 docs/
+
+# Astro 生成的类型目录
+.astro/

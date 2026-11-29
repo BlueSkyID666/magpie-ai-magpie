@@ -1,0 +1,72 @@
+---
+/**
+ * 全站 <head> 的唯一出口。Base 与 404 共用，避免 meta 重复与漂移。
+ *
+ * 说明：元标签 CSP 不支持 frame-ancestors / report-uri，GH Pages 也无法设响应头，
+ * 因此点击劫持防护在本部署形态下无解。
+ */
+interface Props {
+  title: string;
+  /** 社交/SEO 描述；404 不传 */
+  description?: string;
+  /** 绝对地址；404 不传 */
+  canonical?: string;
+  /** 传了才输出 og:* 一组 */
+  siteName?: string;
+  /** 生产环境传入，dev 传 null（否则 Vite HMR / 样式热更新 / dev toolbar 会被拦） */
+  csp?: string | null;
+  noindex?: boolean;
+  iconHref: string;
+  /** 绝对地址的社交分享图 */
+  ogImage?: string;
+  /** JSON-LD（由页面按数据生成，字符串形式便于内联） */
+  jsonLd?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  siteName,
+  csp = null,
+  noindex = false,
+  iconHref,
+  ogImage,
+  jsonLd
+} = Astro.props;
+---
+
+<head>
+  <meta charset="utf-8" />
+  {csp && <meta http-equiv="Content-Security-Policy" content={csp} />}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  {noindex && <meta name="robots" content="noindex" />}
+  <title>{title}</title>
+  {description && <meta name="description" content={description} />}
+  {canonical && <link rel="canonical" href={canonical} />}
+  <meta name="color-scheme" content="light dark" />
+  {siteName && (
+    <>
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={siteName} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:locale" content="zh_CN" />
+      {ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${siteName} · 人工策展的 AI 工具清单`} />
+          <meta name="twitter:image" content={ogImage} />
+        </>
+      )}
+      <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    </>
+  )}
+  <meta name="theme-color" content="#fbfbfc" />
+  <link rel="icon" href={iconHref} type="image/svg+xml" />
+  {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  <slot />
+</head>

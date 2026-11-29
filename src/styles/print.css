@@ -1,0 +1,22 @@
+/* ==========================================================================
+   Magpie · 打印
+   无论当前主题，一律压成浅色（白纸黑字）。放在主题块之后，靠层叠覆盖。
+   ========================================================================== */
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-bg: #fff;
+    --color-surface: #fff;
+    --color-ink: #000;
+    --color-ink-2: #333;
+    --color-ink-3: #444;
+    --color-line: #ccc;
+    --color-line-2: #bbb;
+    --color-field-line: #000;
+    --color-accent: #000;
+    --color-accent-soft: transparent;
+    --shadow-card: none;
+  }
+}

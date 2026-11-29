@@ -1,0 +1,174 @@
+/* ==========================================================================
+   Magpie · 设计 token（唯一数值来源）
+   分工：
+   - @theme：基准调色板（light）、字号/圆角/间距/阴影/动效
+   - [data-theme]：四套主题的覆盖数据；无 JS 时由系统偏好兜底
+   - 本节只放数据，机制在 mechanics.css，打印在 print.css
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ 基准（light） */
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+    "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --color-bg: #fbfbfc;
+  --color-surface: #ffffff;
+  --color-ink: #0b0c0e;
+  --color-ink-2: #4a4f56;
+  --color-ink-3: #6b7078;
+  --color-line: #dedfe4;
+  --color-line-2: #c3c7ce;
+  --color-field-line: #767c85;
+  --color-hover: #f5f6f8;
+  --color-accent: #0f766e;
+  --color-accent-soft: color-mix(in srgb, #0f766e 10%, transparent);
+  /* 章节头底色：由当前主题的 ink 派生，换主题自动跟随 */
+  --color-head: color-mix(in srgb, var(--color-ink) 4.5%, transparent);
+
+  /* 站点字阶：12 / 13 / 14 / 16。用自有键，不覆盖 Tailwind 的 text-sm / text-lg。 */
+  --text-meta: 0.75rem;
+  --text-note: 0.8125rem;
+  --text-note--line-height: 1.25rem;
+  --text-row: 0.875rem;
+  --text-h2: 1rem;
+  --text-h2--line-height: 1.75rem;
+  --text-lead: 1rem;
+  --text-lead--line-height: 1.75rem;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-mark: 6px;
+
+  /* 页面左右留白：容器宽度与移动端导航出血共用这一个值 */
+  --page-gutter: 20px;
+  /* 桌面端头部固定高度；--spacing-hdr 是 JS 实测后的“真实占用”，用于锚点与粘性定位 */
+  --header-h: 56px;
+  --spacing-hdr: 56px;
+  --spacing-wrap: 1180px;
+  --spacing-rail: 224px;
+
+  /* 行网格五列；移动端在标记里用任意值重排 */
+  /* 名称列固定 12rem：每行是独立网格，只有定宽才能让 165 行的描述列对齐。
+     （minmax(8rem, 12rem) 在有 1fr 的网格里会直接涨到上限，写法与行为不符，故写实。） */
+  --row-cols: 26px 12rem minmax(0, 1fr) 10rem 14px;
+
+  /* 单字块（首字母色块）：--h 由 .mg-h0..7 注入（CSP 禁内联 style，只能走类名）；
+     fg/bg/border 的 s/l 按主题调，保证 8 档色相都 ≥4.5:1。 */
+  --mark-fg-s: 48%;
+  --mark-fg-l: 30%;
+  --mark-bg-s: 46%;
+  --mark-bg-l: 92%;
+  --mark-border-l: 82%;
+
+  --shadow-card: 0 1px 2px rgb(11 12 14 / 0.05), 0 2px 8px rgb(11 12 14 / 0.03);
+
+  --ease-out-cjk: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  --animate-rise: rise 260ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  --animate-pulse-ring: pulse-ring 260ms cubic-bezier(0.2, 0.6, 0.2, 1) 2;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes pulse-ring {
+    from {
+      box-shadow: 0 0 0 3px var(--color-accent-soft);
+    }
+    to {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ 调色板数据 */
+/* 两套主题（浅/深）只换 token，工具类通过 var() 自动跟随。
+   无 JS 时由系统偏好兜底（只覆盖「未显式设置主题」的根）。 */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0a0a0c;
+  --color-surface: #131316;
+  --color-ink: #e6e8ec;
+  --color-ink-2: #929aa3;
+  --color-ink-3: #7f868e;
+  --color-line: #2b2f36;
+  --color-line-2: #3d424a;
+  --color-field-line: #6e757e;
+  --color-hover: #1a1c20;
+  --color-accent: #23ab9c;
+  --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
+  --mark-fg-s: 46%;
+  --mark-fg-l: 68%;
+  --mark-bg-s: 24%;
+  --mark-bg-l: 15%;
+  --mark-border-l: 23%;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-bg: #0a0a0c;
+    --color-surface: #131316;
+    --color-ink: #e6e8ec;
+    --color-ink-2: #929aa3;
+    --color-ink-3: #7f868e;
+    --color-line: #2b2f36;
+    --color-line-2: #3d424a;
+    --color-field-line: #6e757e;
+    --color-hover: #1a1c20;
+    --color-accent: #23ab9c;
+    --color-accent-soft: color-mix(in srgb, #23ab9c 14%, transparent);
+    --mark-fg-s: 46%;
+    --mark-fg-l: 68%;
+    --mark-bg-s: 24%;
+    --mark-bg-l: 15%;
+    --mark-border-l: 23%;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.45);
+  }
+}
+
+/* 顶栏高度：窄屏两行。滚动让位（scroll-pt）经由 var(--spacing-hdr) 引用。 */
+@media (max-width: 640px) {
+  :root {
+    --spacing-hdr: 91px;
+  }
+}
+
+/* 高对比：只提墨色与描边，底色仍由各主题自持。顺序保证深色主题覆盖浅色档。 */
+@media (prefers-contrast: more) {
+  :root:root {
+    --color-ink-2: #3d4248;
+    --color-ink-3: #3d4248;
+    --color-line: #b6bbc2;
+    --color-line-2: #8b919a;
+    --color-field-line: #3d4248;
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:root:not([data-theme]) {
+    --color-ink-2: #d4d8dd;
+    --color-ink-3: #d4d8dd;
+    --color-line: #4a5058;
+    --color-line-2: #6b7280;
+    --color-field-line: #8b9299;
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] {
+    --color-ink-2: #d4d8dd;
+    --color-ink-3: #d4d8dd;
+    --color-line: #4a5058;
+    --color-line-2: #6b7280;
+    --color-field-line: #8b9299;
+  }
+}

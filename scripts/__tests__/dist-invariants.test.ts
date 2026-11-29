@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { checkDist } from "../lib/dist-invariants.ts";
+
+async function fixture(files: Record<string, string>): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "magpie-dist-"));
+  for (const [rel, content] of Object.entries(files)) {
+    const full = join(dir, rel);
+    await mkdir(dirname(full), { recursive: true });
+    await writeFile(full, content);
+  }
+  return dir;
+}
+
+const OK_404 =
+  '<!doctype html><html><head><meta name="robots" content="noindex"><style>body{}</style></head><body>404</body></html>';
+
+/** 一份满足全部契约的最小产物。 */
+function validFiles(extraIndex = ""): Record<string, string> {
+  return {
+    "index.html":
+      '<!doctype html><html><head><link rel="stylesheet" href="./_astro/a.css"></head><body><a href="#main" id="main">x</a><script src="./_astro/a.js"></script>' +
+      extraIndex +
+      "</body></html>",
+    "404.html": OK_404,
+    "_astro/a.css": "body{}",
+    "_astro/a.js": ""
+  };
+}
+
+test("合格产物零错误", async () => {
+  const dir = await fixture(validFiles());
+  const { errors } = await checkDist(dir);
+  assert.deepEqual(errors, []);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("根相对资源会失败", async () => {
+  const dir = await fixture(validFiles('<img src="/_astro/a.png">'));
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("根相对资源")));
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("引用不存在的文件会失败", async () => {
+  const dir = await fixture(validFiles('<img src="./_astro/missing.png">'));
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("不存在")));
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("锚点没有对应 id 会失败", async () => {
+  const dir = await fixture(validFiles('<a href="#nope">y</a>'));
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("#nope")));
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("重复 id 会失败", async () => {
+  const dir = await fixture(validFiles('<div id="main"></div>'));
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("重复 id")));
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("嵌套页面按自身目录解析相对引用", async () => {
+  const files = validFiles();
+  files["sub/page.html"] =
+    '<!doctype html><html><head><link rel="stylesheet" href="../_astro/a.css"></head><body></body></html>';
+  const dir = await fixture(files);
+  const { errors } = await checkDist(dir);
+  assert.deepEqual(errors, []);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("404 缺少内联样式 / noindex 会失败", async () => {
+  const files = validFiles();
+  files["404.html"] = "<!doctype html><html><head></head><body>404</body></html>";
+  const dir = await fixture(files);
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("内联 <style>")));
+  assert.ok(errors.some((e) => e.includes("noindex")));
+  await rm(dir, { recursive: true, force: true });
+});
+
+test("404 引用外链样式会失败", async () => {
+  const files = validFiles();
+  files["404.html"] =
+    '<!doctype html><html><head><meta name="robots" content="noindex"><style>body{}</style><link rel="stylesheet" href="./_astro/a.css"></head><body></body></html>';
+  const dir = await fixture(files);
+  const { errors } = await checkDist(dir);
+  assert.ok(errors.some((e) => e.includes("外链样式")));
+  await rm(dir, { recursive: true, force: true });
+});
