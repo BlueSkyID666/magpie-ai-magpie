@@ -164,7 +164,6 @@ html {
 
 @utility row-link {
   display: grid;
-  grid-template-columns: var(--row-cols);
   /* 五列统一垂直居中：两行描述时名字/站点不会贴第一行 */
   align-items: center;
   align-content: center;
@@ -317,6 +316,30 @@ html {
   }
   @media print {
     display: none;
+  }
+}
+
+/* ≥861：flex 行——名称定宽对齐，描述吃掉剩余宽度，域名按内容宽度右对齐 */
+@media (width >= 861px) {
+  .row-link {
+    display: flex;
+    gap: calc(var(--spacing) * 4);
+  }
+  .row-link .row-mark {
+    flex: 0 0 26px;
+  }
+  .row-link .row-name {
+    flex: 0 0 12rem;
+  }
+  .row-link .row-desc {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .row-link .row-site {
+    flex: 0 0 auto;
+  }
+  .row-link .row-arrow {
+    flex: 0 0 auto;
   }
 }
 
