@@ -1,6 +1,6 @@
 /* 404 入口：只扫描 404 对应的标记，产物由构建钩子内联进 dist/404.html（保持零请求单文件）。
    注意：404 引入任何共享组件，都必须在这份清单里登记，否则类名不会被生成、页面静默丢样式。
-   `scripts/__tests__/notfound-sources.test.mjs` 会在 CI 里守住这条规则。 */
+   `scripts/__tests__/notfound-sources.test.ts` 会在 CI 里守住这条规则。 */
 @import "tailwindcss" source(none);
 @import "./tokens.css";
 @import "./mechanics.css";

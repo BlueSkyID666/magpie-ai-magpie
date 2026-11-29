@@ -2,10 +2,10 @@
 import "../styles/404.css";
 import Brand from "../components/Brand.astro";
 import Head from "../components/Head.astro";
-import { themeBootScript } from "../lib/theme-boot.js";
-import { PRODUCTION_CSP } from "../lib/csp.js";
+import { themeBootScript } from "../lib/theme-boot.ts";
+import { PRODUCTION_CSP } from "../lib/csp.ts";
 import meta from "../../data/meta.json";
-import { siteUrl } from "../../scripts/lib/site.mjs";
+import { siteUrl } from "../../scripts/lib/site.ts";
 
 /* 单文件零请求：favicon 内联为 data URI，在子路径与无 JS 环境下同样有效 */
 const boot = themeBootScript();
@@ -19,7 +19,7 @@ const favicon =
 <!doctype html>
 <html lang="zh-CN">
   <Head title="页面不存在 · Magpie" noindex iconHref={favicon} csp={csp}>
-    <!-- 与主站同一份引导脚本（由 src/lib/theme-boot.js 生成） -->
+    <!-- 与主站同一份引导脚本（由 src/lib/theme-boot.ts 生成） -->
     <script is:inline set:html={boot} />
   </Head>
   <body class="flex min-h-screen min-h-svh flex-col bg-bg p-[max(20px,env(safe-area-inset-top))] px-6 pb-[calc(40px+env(safe-area-inset-bottom))] font-sans text-base leading-[1.6] text-ink antialiased selection:bg-accent-soft [text-rendering:optimizeLegibility]">

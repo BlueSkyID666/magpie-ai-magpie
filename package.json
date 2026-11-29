@@ -6,18 +6,18 @@
   "type": "module",
   "license": "MIT",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "site": "node scripts/validate.mjs && astro build",
-    "preview": "npm run site && node scripts/serve.mjs",
-    "validate": "node scripts/validate.mjs",
-    "check": "node scripts/validate.mjs && node scripts/build.mjs --check",
-    "check:dist": "node scripts/check-dist.mjs",
+    "build": "node scripts/build.ts",
+    "site": "node scripts/validate.ts && astro build",
+    "preview": "npm run site && node scripts/serve.ts",
+    "validate": "node scripts/validate.ts",
+    "check": "node scripts/validate.ts && node scripts/build.ts --check",
+    "check:dist": "node scripts/check-dist.ts",
     "check:astro": "astro check",
-    "check:all": "prettier --check . && node scripts/build.mjs --check && npm run site && npm run check:dist && npm run check:astro && node --test",
-    "check:links": "node scripts/check-links.mjs",
+    "check:all": "prettier --check . && node scripts/build.ts --check && npm run site && npm run check:dist && npm run check:astro && node --test",
+    "check:links": "node scripts/check-links.ts",
     "test": "node --test",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

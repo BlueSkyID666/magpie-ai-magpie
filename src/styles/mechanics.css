@@ -41,7 +41,7 @@
   width: min(100% - var(--page-gutter) * 2, var(--spacing-wrap));
 }
 
-/* 换肤那一帧整体禁过渡：由 theme.js 在 <html> 上加/删，规避任何补间闪烁 */
+/* 换肤那一帧整体禁过渡：由 theme.ts 在 <html> 上加/删，规避任何补间闪烁 */
 @utility theme-swap {
   &,
   & *,
@@ -88,7 +88,7 @@
   );
 }
 
-/* 单字块色相：色相数量与 site.mjs 的 HUE_STEPS 一一对应（8 档） */
+/* 单字块色相：色相数量与 site.ts 的 HUE_STEPS 一一对应（8 档） */
 @utility mg-h0 {
   --h: 168;
 }

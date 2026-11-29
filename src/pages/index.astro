@@ -6,13 +6,13 @@ import Rail from "../components/Rail.astro";
 import SectionCard from "../components/SectionCard.astro";
 import Footer from "../components/Footer.astro";
 import BackTop from "../components/BackTop.astro";
-import { loadSite } from "../lib/data.js";
-import { validateData } from "../../scripts/lib/schema.mjs";
-import { orderedSections } from "../../scripts/lib/order.mjs";
-import { siteUrl } from "../../scripts/lib/site.mjs";
+import { loadSite } from "../lib/data.ts";
+import { validateData } from "../../scripts/lib/schema.ts";
+import { orderedSections } from "../../scripts/lib/order.ts";
+import { siteUrl } from "../../scripts/lib/site.ts";
 
 /* 数据单一来源不变：Vite 在构建期静态解析 data/，不依赖 cwd 或文件系统。
-   校验与 validate.mjs 共用同一份纯函数，坏数据在渲染前就以可读错误失败。 */
+   校验与 validate.ts 共用同一份纯函数，坏数据在渲染前就以可读错误失败。 */
 const project = loadSite();
 const report = validateData(project);
 if (report.errors.length > 0) {
@@ -116,11 +116,11 @@ const jsonLd = JSON.stringify({
 </Base>
 
 <script>
-  import { initBackTop } from "../client/backtop.js";
-  import { initLayout } from "../client/layout.js";
-  import { initSearch } from "../client/search.js";
-  import { initSpy } from "../client/spy.js";
-  import { initTheme } from "../client/theme.js";
+  import { initBackTop } from "../client/backtop.ts";
+  import { initLayout } from "../client/layout.ts";
+  import { initSearch } from "../client/search.ts";
+  import { initSpy } from "../client/spy.ts";
+  import { initTheme } from "../client/theme.ts";
 
   /* 四个模块各自启动、互不拖累：缺哪个节点只影响它自己 */
   initTheme();

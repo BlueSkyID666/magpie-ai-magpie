@@ -3,8 +3,12 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "docs"],
   "compilerOptions": {
-    /* 项目约定：源文件保持 JS + JSDoc，不引入 .ts（见 docs/plans/2026-11-27-magpie-design.md）。
-       checkJs 先关闭，只让 astro check 校验 .astro 的 Props 与模块导入；后续阶段可逐步打开。 */
-    "checkJs": false
+    /* 全 TypeScript：脚本、客户端模块、Astro 组件共用一套类型检查。
+       导入一律带 .ts 扩展名（Node 的类型剥离要求显式扩展名，Vite 同样解析）。 */
+    "allowJs": false,
+    /* Node 直接运行 .ts 走类型剥离，只支持可擦除语法：禁掉 enum / namespace / 参数属性。 */
+    "erasableSyntaxOnly": true,
+    /* 下标访问可能越界：正则捕获组、数组索引都要显式处理。 */
+    "noUncheckedIndexedAccess": true
   }
 }
